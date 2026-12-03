@@ -9,7 +9,7 @@ from collections import Counter
 
 from dots_infrastructure import CalculationServiceHelperFunctions
 import numpy as np
-from src.Dsocalculationservice.dsocalculationservice import Dsocalculationservice  
+from Dsocalculationservice.dsocalculationservice import Dsocalculationservice  
 from dots_infrastructure.DataClasses import TimeStepInformation
 # import numpy as np
 # from collections import defaultdict
