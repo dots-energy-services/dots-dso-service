@@ -12,8 +12,14 @@ from matpower import start_instance
 from matpowercaseframes.constants import COLUMNS
 import copy
 import json
-# from pypower.api import runpf, ppoption
-
+import logging
+logging.getLogger('gurobipy').setLevel(logging.WARNING)
+import warnings
+warnings.filterwarnings(
+    "ignore",
+    message=".*inplace keyword in DataFrame.set_index.*",
+    category=Warning
+)
 
 class DSO:
     def __init__(self):
@@ -582,7 +588,8 @@ class DSO:
 
     def create_gen_bus_branch_34(self,cf):
         df_gen_14 = cf.gen.copy()
-        df_gen_14.rename(columns={'GEN_BUS':'bus','PMAX':'pmax','PMIN':'pmin'},inplace=True)
+        # df_gen_14.rename(columns={'GEN_BUS':'bus','PMAX':'pmax','PMIN':'pmin'},inplace=True)
+        df_gen_14 = df_gen_14.rename(columns={'GEN_BUS':'bus','PMAX':'pmax','PMIN':'pmin'})
         df_gen_14['id'] = df_gen_14.index
         demand = sum(list(cf.bus['PD']))
         gen = sum(list(cf.gen['PG'][1:]))
@@ -597,8 +604,10 @@ class DSO:
         df_branch['PT'] = df_branch_ori['PF']
         df_branch['QF'] = df_branch_ori['QT']
         df_branch['QT'] = df_branch_ori['QF']
-        df_branch.drop(columns=['F_BUS'], inplace=True)
-        df_branch.rename(columns={'from_bus':'F_BUS'}, inplace=True)
+        # df_branch.drop(columns=['F_BUS'], inplace=True)
+        # df_branch.rename(columns={'from_bus':'F_BUS'}, inplace=True)
+        df_branch = df_branch.drop(columns=['F_BUS'])
+        df_branch = df_branch.rename(columns={'from_bus': 'F_BUS'})
         df_branch = df_branch[['T_BUS', 'F_BUS', 'BR_R', 'BR_X', 'BR_B', 'RATE_A', 'RATE_B', 'RATE_C', 'TAP',
             'SHIFT', 'BR_STATUS', 'ANGMIN', 'ANGMAX','PF', 'QF', 'PT',
             'QT']]
