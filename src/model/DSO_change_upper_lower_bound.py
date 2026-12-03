@@ -658,113 +658,7 @@ class DSO:
         rated = sol['branch'][line_index][COLUMNS['branch'].index('RATE_A')]
         
         loading_line = abs(new_kW)/self.pf/(rated)
-        # print('-----------in update_load, fb, tb, loading_line:', f_b, t_b, loading_line)
         return cf, sol, loading_line, mpc
-
-    # def update_bound_new(self,step,tm,df_MOL_by_node,m, cf,pf, rate_val):
-    #     # Gradually reduce boundary
-    #     # df_MOL_by_node = df_MOL_by_node.reset_index()
-    #     self.origin_flexval = df_MOL_by_node.copy()
-    #     line_index = 160
-
-    #     for i in range(2,6):
-    #         dict_gen_load_tm = self.loaded_dict[tm]
-    #         # get original loading at that step (similar get_loading_before_TSO_use)
-    #         sol_T = self.update_sol(self.sol_origin,self.load_dict,self.gen_dict,dict_gen_load_tm)
-    #         cf_34_step = CaseFrames(sol_T)
-    #         mpc_new = self.update_eprogram_rt(sol_T,cf_34_step,self.buy_rt_1,self.buy_rt_2, self.brp_location)
-    #         cf_new = CaseFrames(mpc_new) # sol_T
-    #         # update load/gen with MOL from TSO
-    #         cf,sol,loading_line,mpc_update = self.up_date_load(mpc_new,cf_new,df_MOL_by_node)
-    #         # new_mol, mpc_update = self.update_load_new_step(df_MOL_by_node,mpc_new,cf_new)
-            
-    #         # mol, mpc_update = self.update_load_new_step(df_MOL_by_node, mpc_new, cf_new)
-    #         # sol = self.mp.runpf(mpc_update, verbose=False)
-    #         # cf = CaseFrames(sol)
-
-    #         # state, loading, loading_2 = self.check_congestion_update(sol,pf, rate_val,1)
-    #         #########################################
-    #         try:
-    #             # After update load with new value of MOL, check with ACOPF to see how many flexibility is needed to solve the congestion caused by the new MOL
-    #             DCOPF, df_MOL_up,df_MOL_down,p_3_18,cost_step = self.get_flexibility_use_update(cf,step,self.flexibility_upward,self.flexibility_downward,pf,rate_val)
-    #             # print('0. Loading from DCOPF in update_bound_new: ', p_3_18/pf/6.81995)
-    #             # df_MOL_up,df_MOL_down ở đây là lượng DSO cần dùng để solve congestion trên dữ liệu đã update load/gen + lượng flex TSO đã dùng
-    #             status = DCOPF.solver.status
-    #             termination_condition = DCOPF.solver.termination_condition
-
-    #             if status == SolverStatus.ok and termination_condition == TerminationCondition.optimal:
-    #                 # check again in Matpower if using flexibility from ACOPF is effective or not, if yes (green) just break, if no, device MOL vol by i
-    #                 sol,loading_56 = self.update_load_new_step_up_and_down(df_MOL_up,df_MOL_down,m,mpc_update,cf,pf,1,line_index)
-    #                 # state, loading, loading_2 = self.check_congestion_update(sol,pf, rate_val,0)
-    #                 if loading_56 < rate_val:
-    #                     state = 'Green'
-    #                 else:
-    #                     state = 'Yellow'
-    #                 print('1. In try: i, state, loading in update_load_up_and_down, loading in check congestion: ',i,state, loading_56, '\n', df_MOL_up['flex'],'\n', df_MOL_down['flex'])
-                    
-    #                 if state == 'Green': break
-    #                 else: df_MOL_by_node['volume'] = df_MOL_by_node['volume']*(1/i)
-    #         except: 
-    #             # ACOPF is infeasible, unable to find value to solve all the congestion
-    #             df_MOL_by_node['volume'] = df_MOL_by_node['volume']*(1/i)
-    #             state = 'Yellow'
-    #             df_MOL_up = df_MOL_by_node[df_MOL_by_node['type']=='upward'].reset_index()
-    #             df_MOL_down = df_MOL_by_node[df_MOL_by_node['type']=='downward'].reset_index()
-    #             df_MOL_up['flex'] = df_MOL_up['volume']*(0)
-    #             df_MOL_down['flex'] = df_MOL_down['volume']*(0)
-    #             df_MOL_up = df_MOL_up.drop(['volume','type'],axis=1) 
-    #             df_MOL_down = df_MOL_down.drop(['volume','type'],axis=1) 
-    #         ##########################################
-    #         if i == 5 and state != 'Green':
-    #             # Reset MOL to 0
-    #             df_MOL_by_node['volume'] = df_MOL_by_node['volume']*(0)
-    #             sol_T = self.update_sol(self.sol_origin,self.load_dict,self.gen_dict,dict_gen_load_tm)
-    #             cf_34_step = CaseFrames(sol_T)
-    #             mpc_new = self.update_eprogram_rt(sol_T,cf_34_step,self.buy_rt_1,self.buy_rt_2, self.brp_location)
-    #             cf_new = CaseFrames(mpc_new) # sol_T
-    #             cf,sol,loading_line,mpc_update = self.up_date_load(mpc_new,cf_new,df_MOL_by_node)
-                
-    #             # mol, mpc_update = self.update_load_new_step(df_MOL_by_node, mpc_new, cf_new)
-    #             # sol = self.mp.runpf(mpc_update, verbose=False)
-    #             # cf = CaseFrames(sol)
-
-    #             # Cập nhật lại lượng load/gen mới với lượng flex DSO dùng để solve congestion khi MOL bị clear hoàn toàn
-    #             sol,loading_56 = self.update_load_new_step_up_and_down(df_MOL_up,df_MOL_down,m,mpc_update,cf,pf,1,line_index)
-    #             # print('2. (If green, similar to 1) Loading after update flex, i:',i, loading_56, '\n', df_MOL_up['flex'],'\n', df_MOL_down['flex'])
-        
-    #             if loading_56 < rate_val:
-    #                 state = 'Green'
-    #             else:
-    #                 state = 'Yellow'
-    #             # state, loading, loading_2 = self.check_congestion_update(sol,pf, rate_val,1)
-                
-    #             cost_step = 0
-    #             # sau 5 vòng lặp reset MOL vol về 0, lúc này output của DSO model = 0, chỉ solve congestion do MOL gây ra thôi, nếu MOL ==0 thì k tính nữa.
-    #             # df_MOL_up = df_MOL_by_node[df_MOL_by_node['type']=='upward'].reset_index()
-    #             # df_MOL_down = df_MOL_by_node[df_MOL_by_node['type']=='downward'].reset_index()
-    #             # df_MOL_up['flex'] = df_MOL_up['volume']*(0)
-    #             # df_MOL_down['flex'] = df_MOL_down['volume']*(0)
-    #             # df_MOL_up = df_MOL_up.drop(['volume','type'],axis=1) #,'name'
-    #             # df_MOL_down = df_MOL_down.drop(['volume','type'],axis=1) #,'name'
-        
-    #     ls_cost_TSO_new = list(df_MOL_by_node['volume']*df_MOL_by_node['price'])
-    #     cost_TSO_new = sum([abs(num) for num in ls_cost_TSO_new])
-        
-
-    #     # Combine all the volume TSO use and volume DSO use (check again is the new use from DSO+ DSOis satisfy the limit up and down)
-    #     merged_df_up = self.up_date_MOL(df_MOL_up,df_MOL_by_node.reset_index())
-    #     merged_df_2 = self.up_date_MOL(df_MOL_down,merged_df_up)
-
-        
-    #     state, loading, loading_2 = self.check_congestion_update(sol,pf, rate_val,0)
-        
-    #     print('2.1   Loading after update flex and loading from check_congestion_update: ', loading_56, loading)
-    #     # Kiểm tra lại nếu k giới hạn boundary thì lượng RESIDUAL congestion cần bao nhiêu để xử lý
-    #     # ==> tính lượng DSO cần dùng khi không giới hạn boundary trên dữ liệu đã update lượng flex DSO dùng trước đó để solve congestion (bị giới hạn boundary) và reduce boundary?
-    #     cf_new = CaseFrames(sol)
-    #     DCOPF, df_MOL_up_no_coor,df_MOL_down_no_coor,p_3_18,cost_step_no_coor = self.get_flexibility_use_update_bf_update_bound(cf_new,step,self.flexibility_upward,self.flexibility_downward,pf,rate_val)
-    #     print('3. In update_bound_new, i, loading, final TSO MOL, df_MOL_up, df_MOL_dn, df_MOL_up_no_coor: ',i, loading, df_MOL_by_node, df_MOL_up, df_MOL_down, df_MOL_up_no_coor)
-    #     return state,merged_df_2, loading, cost_step,cost_TSO_new, df_MOL_by_node, df_MOL_up, df_MOL_down, df_MOL_up_no_coor # thêm df_MOL_dn để lấy ra ở combine đưa vào input ở check loading
 
     def update_bound_new(self,step,mpc_ori,df_MOL_by_node,m, cf_ori,pf, rate_val):
         '''
@@ -1026,15 +920,13 @@ class DSO:
         return new_loading, dict_MOL_step, cost_step, cost_TSO_step_new, df_bound_new, df_MOL_up,df_MOL_down, df_MOL_up_no_coor, df_MOL_up_res
     
     def main(self):
-        print('--------------line index in dso:', self.line_index)
         step = self.step
         tm = self.tm
         year = self.year
         month = self.month
         day = self.day
 
-        mpc = self.sol_origin #self.mp.loadcase(self.path_case, verbose=False)
-        # print('-------mpc in dso main:', mpc)
+        mpc = self.sol_origin 
         opt = self.mp.mpoption('verbose',0, 'out.all',0)
         sol_ori = self.mp.runpf(mpc,opt) 
         cf_ori = CaseFrames(sol_ori)
