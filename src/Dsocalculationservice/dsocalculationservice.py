@@ -7,8 +7,8 @@ from dots_infrastructure.Logger import LOGGER
 from esdl import EnergySystem
 from matplotlib.pyplot import step
 
-from src.Dsocalculationservice.dsocalculationservice_base import DsocalculationserviceBase
-from src.model.DSO_change_upper_lower_bound import DSO
+from Dsocalculationservice.dsocalculationservice_base import DsocalculationserviceBase
+from model.DSO_change_upper_lower_bound import DSO
 import time
 import psutil
 import pandas as pd
