@@ -10,7 +10,7 @@ on:
       - v*
   pull_request:
 env:
-  IMAGE_NAME: <<DSOCalculationService>>
+  IMAGE_NAME: DSOCalculationService
 jobs:
   push:
     runs-on: ubuntu-latest
