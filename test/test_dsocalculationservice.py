@@ -33,7 +33,7 @@ class Test(unittest.TestCase):
     def setUp(self):
         CalculationServiceHelperFunctions.get_simulator_configuration_from_environment = simulator_environment_e_connection
         esh = EnergySystemHandler()
-        esdl_path = "./test/mpc_combine_case14_case34sa_connect_bus_4_to_101.esdl" 
+        esdl_path = "mpc_combine_case14_case34sa_connect_bus_4_to_101.esdl" 
         # backup/case_file_2023_05_01_12_00
         # mpc_combine_case14_case34sa_connect_bus_4_to_101
         esh.load_file(esdl_path)
