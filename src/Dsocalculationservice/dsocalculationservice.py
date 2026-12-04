@@ -282,6 +282,8 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'mol_update': json.dumps(new_MOL),
                    'mol': json.dumps(mol)}
 
+        print('------ret_val in dso validation:', step, ret_val)
+
         return ret_val
     
     def power_flow_calculation(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
@@ -332,6 +334,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         ret_val = {}
         ret_val["loading_no_coor"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
         ret_val["loading"] = dict_res_rt_ori['line_data']['loading'][0]
+        print('------ret_val in dso power flow calculation:', step, ret_val)
         return ret_val
 
     def power_flow_calculation_dual(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
@@ -392,6 +395,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         ret_val = {}
         ret_val["loading_no_coor_dual"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
         ret_val["loading_dual"] = dict_res_rt_ori['line_data']['loading'][0]
+        print('------ret_val in dso power flow calculation dual:', step, ret_val)
         return ret_val
 
 if __name__ == "__main__":
