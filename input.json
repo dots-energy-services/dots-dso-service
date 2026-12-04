@@ -1,6 +1,6 @@
 {
     "name": "DSOCalculationService",
-    "esdl_type" : "EnergySystem",
+    "esdl_type" : "ElectricityNetwork",
     "description" : "DSO Calculation Power flow and Optimal power flow",
     "relevant_links" : [
         {
