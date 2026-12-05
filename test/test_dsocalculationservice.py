@@ -33,7 +33,7 @@ class Test(unittest.TestCase):
     def setUp(self):
         CalculationServiceHelperFunctions.get_simulator_configuration_from_environment = simulator_environment_e_connection
         esh = EnergySystemHandler()
-        esdl_path = "./test/mpc_combine_case14_case34sa_connect_bus_4_to_101.esdl" 
+        esdl_path = "mpc_combine_case14_case34sa_connect_bus_4_to_101.esdl" 
         # backup/case_file_2023_05_01_12_00
         # mpc_combine_case14_case34sa_connect_bus_4_to_101
         esh.load_file(esdl_path)
@@ -88,6 +88,8 @@ class Test(unittest.TestCase):
             df_mol_down = ret_val["df_mol_down"]
             mol_update = ret_val["mol_update"]
             loading_nrt_1 = ret_val["loading_near_rt_1"]
+            congestion_flag = ret_val["congestion_flag"]
+            dso_step = ret_val["dso_step"]
 
             mol = ret_val["mol"]
             print(i, '--- MOL: ', mol)
@@ -96,7 +98,8 @@ class Test(unittest.TestCase):
             print(i, '--- df mol dn: \n',  df_mol_down)
             print(i, '--- loading_nrt_1: \n',  loading_nrt_1)
             print(i, '--- new loading: \n',  new_loading)
-            # print(i, '--- new_volume: \n',  new_volume)
+            print(i, '--- congestion flag: \n',  congestion_flag)
+            print(i, '--- DSO step: \n',  dso_step)
 
     def test_power_flow_calculation(self):
         print('--- Test power flow calculation ---')

@@ -234,7 +234,7 @@ def save_matpower(mpc, output_file):
 
     # Restrict access to the generated private file.
     # Protect the containing directory separately.
-    import os
+    import os 
 
     flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC
 

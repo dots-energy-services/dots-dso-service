@@ -7,8 +7,8 @@ from dots_infrastructure.Logger import LOGGER
 from esdl import EnergySystem
 from matplotlib.pyplot import step
 
-from src.Dsocalculationservice.dsocalculationservice_base import DsocalculationserviceBase
-from src.model.DSO_change_upper_lower_bound import DSO
+from Dsocalculationservice.dsocalculationservice_base import DsocalculationserviceBase
+from model.DSO_change_upper_lower_bound import DSO
 import time
 import psutil
 import pandas as pd
@@ -17,7 +17,9 @@ from pathlib import Path
 import logging
 import json
 from esdl.esdl_handler import EnergySystemHandler
-from src.model.input.esdl2mat_with_profiles import profiles_at_timestep
+from model.input.esdl2mat_with_profiles import profiles_at_timestep
+from esdl2mat import esdl2mat, save_matpower
+from esdl2mat_with_profiles import extract_profiles, profiles_at_timestep
 
 logging.getLogger("oct2py").setLevel(logging.CRITICAL)
 
@@ -270,6 +272,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
         else:
             df_MOL_down = dict_res_dso_validate['df_mol_down'].to_dict(orient='list')
 
+        if loading_near_rt_1[0]>=1 and loading_near_rt_2[0]>=1:
+            congestion_flag = True
+        else:
+            congestion_flag = False
+
         ret_val = {
                 #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
                 #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
@@ -280,7 +287,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'df_mol_up': json.dumps(df_MOL_up),
                    'df_mol_down':json.dumps(df_MOL_down),
                    'mol_update': json.dumps(new_MOL),
-                   'mol': json.dumps(mol)}
+                   'mol': json.dumps(mol),
+                   'congestion_flag': congestion_flag,
+                   'dso_step': step}
+
+        print('------ret_val in dso validation:', step, ret_val)
 
         return ret_val
     
@@ -332,6 +343,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         ret_val = {}
         ret_val["loading_no_coor"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
         ret_val["loading"] = dict_res_rt_ori['line_data']['loading'][0]
+        print('------ret_val in dso power flow calculation:', step, ret_val)
         return ret_val
 
     def power_flow_calculation_dual(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
@@ -392,6 +404,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         ret_val = {}
         ret_val["loading_no_coor_dual"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
         ret_val["loading_dual"] = dict_res_rt_ori['line_data']['loading'][0]
+        print('------ret_val in dso power flow calculation dual:', step, ret_val)
         return ret_val
 
 if __name__ == "__main__":
@@ -400,7 +413,31 @@ if __name__ == "__main__":
     start_cpu = psutil.cpu_percent(interval=1)
 
     helics_simulation_executor = Dsocalculationservice()
+    LOGGER.info(f"1.0----Run in DSO: start_time: {start_time}")
     helics_simulation_executor.start_simulation()
+    LOGGER.info(f"2.0----Run in DSO: start simulation")
+
+    handler = EnergySystemHandler(energy_system=energy_system)
+    mp = start_instance()
+    with TemporaryDirectory(prefix="dso-esdl-") as directory:
+        esdl_path = str(Path(directory) / "scenario.esdl")
+        handler.save(filename=esdl_path)
+
+        mpc = esdl2mat(esdl_path, 100)
+        profiles = extract_profiles(esdl_path)
+
+    sol_origin = mp.runpf(mpc,verbose=False)
+    LOGGER.info(f"3.0----Run in DSO: run power flow calculation, profiles: {len(profiles)}")
+    start_time = profiles["start"]
+    line_index = 2
+    line_index_2 = 3
+
+    helics_simulation_executor.init_calculation_service(sol_origin, line_index, line_index_2)
+    helics_simulation_executor.profiles = profiles
+    helics_simulation_executor.start_time = start_time
+    LOGGER.info(f"4.0----Run in DSO: after initialization")
+
+    
     helics_simulation_executor.stop_simulation()
 
     end_time = time.time()
