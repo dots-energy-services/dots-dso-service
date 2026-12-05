@@ -18,6 +18,8 @@ import logging
 import json
 from esdl.esdl_handler import EnergySystemHandler
 from model.input.esdl2mat_with_profiles import profiles_at_timestep
+from esdl2mat import esdl2mat, save_matpower
+from esdl2mat_with_profiles import extract_profiles, profiles_at_timestep
 
 logging.getLogger("oct2py").setLevel(logging.CRITICAL)
 
@@ -411,7 +413,31 @@ if __name__ == "__main__":
     start_cpu = psutil.cpu_percent(interval=1)
 
     helics_simulation_executor = Dsocalculationservice()
+    LOGGER.info(f"1.0----Run in DSO: start_time: {start_time}")
     helics_simulation_executor.start_simulation()
+    LOGGER.info(f"2.0----Run in DSO: start simulation")
+
+    handler = EnergySystemHandler(energy_system=energy_system)
+    mp = start_instance()
+    with TemporaryDirectory(prefix="dso-esdl-") as directory:
+        esdl_path = str(Path(directory) / "scenario.esdl")
+        handler.save(filename=esdl_path)
+
+        mpc = esdl2mat(esdl_path, 100)
+        profiles = extract_profiles(esdl_path)
+
+    sol_origin = mp.runpf(mpc,verbose=False)
+    LOGGER.info(f"3.0----Run in DSO: run power flow calculation, profiles: {len(profiles)}")
+    start_time = profiles["start"]
+    line_index = 2
+    line_index_2 = 3
+
+    helics_simulation_executor.init_calculation_service(sol_origin, line_index, line_index_2)
+    helics_simulation_executor.profiles = profiles
+    helics_simulation_executor.start_time = start_time
+    LOGGER.info(f"4.0----Run in DSO: after initialization")
+
+    
     helics_simulation_executor.stop_simulation()
 
     end_time = time.time()
