@@ -270,6 +270,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
         else:
             df_MOL_down = dict_res_dso_validate['df_mol_down'].to_dict(orient='list')
 
+        if loading_near_rt_1[0]>=1 and loading_near_rt_2[0]>=1:
+            congestion_flag = True
+        else:
+            congestion_flag = False
+
         ret_val = {
                 #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
                 #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
@@ -280,7 +285,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'df_mol_up': json.dumps(df_MOL_up),
                    'df_mol_down':json.dumps(df_MOL_down),
                    'mol_update': json.dumps(new_MOL),
-                   'mol': json.dumps(mol)}
+                   'mol': json.dumps(mol),
+                   'congestion_flag': congestion_flag,
+                   'dso_step': step}
 
         print('------ret_val in dso validation:', step, ret_val)
 

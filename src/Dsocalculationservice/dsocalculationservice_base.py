@@ -103,6 +103,16 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
                                     output_name="loading_near_rt_2",
                                     output_unit="", 
                                     data_type=h.HelicsDataType.DOUBLE),
+            PublicationDescription(global_flag=True, 
+                                    esdl_type="ElectricityNetwork",
+                                    output_name="congestion_flag",
+                                    output_unit="", 
+                                    data_type=h.HelicsDataType.BOOLEAN),
+            PublicationDescription(global_flag=True, 
+                                    esdl_type="ElectricityNetwork",
+                                    output_name="dso_step",
+                                    output_unit="", 
+                                    data_type=h.HelicsDataType.DOUBLE),
         ]
         dso_validation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,

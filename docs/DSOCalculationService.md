@@ -33,6 +33,8 @@ test
 |mol|STRING||Send back original MOL from TSO for later check congestion|
 |loading_near_rt_1|DOUBLE||Loading in near rt in zone 1|
 |loading_near_rt_2|DOUBLE||Loading in near rt in zone 2|
+|congestion_flag|BOOLEAN||Flag indicating congestion in the network|
+|dso_step|DOUBLE||The current step in the DSO process|
 ### power flow calculation 
 
 DSO check congestion situation in their network

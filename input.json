@@ -138,6 +138,18 @@
                     "data_type" : "DOUBLE",
                     "description" : "Loading in near rt in zone 2",
                     "unit" : ""
+                },
+                {
+                    "name" : "congestion_flag",
+                    "data_type" : "BOOLEAN",
+                    "description" : "Flag indicating congestion in the network",
+                    "unit" : ""
+                },
+                {
+                    "name" : "dso_step",
+                    "data_type" : "DOUBLE",
+                    "description" : "The current step in the DSO process",
+                    "unit" : ""
                 }
             ]
         },
@@ -249,7 +261,7 @@
                 },
                 {
                     "name" : "mol",
-                    "esdl_type": "EnergySystem",
+                    "esdl_type": "ElectricityNetwork",
                     "data_type" : "STRING",
                     "description" : "Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)",
                     "unit" : ""
