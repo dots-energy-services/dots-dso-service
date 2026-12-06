@@ -17,9 +17,8 @@ from pathlib import Path
 import logging
 import json
 from esdl.esdl_handler import EnergySystemHandler
-from model.input.esdl2mat_with_profiles import profiles_at_timestep
-from esdl2mat import esdl2mat, save_matpower
-from esdl2mat_with_profiles import extract_profiles, profiles_at_timestep
+from model.input.esdl2mat_with_profiles import profiles_at_timestep, extract_profiles
+from model.input.esdl2mat import esdl2mat, save_matpower
 
 logging.getLogger("oct2py").setLevel(logging.CRITICAL)
 
