@@ -19,6 +19,7 @@ import json
 from esdl.esdl_handler import EnergySystemHandler
 from model.input.esdl2mat_with_profiles import profiles_at_timestep, extract_profiles
 from model.input.esdl2mat import esdl2mat, save_matpower
+from matpower import start_instance
 
 logging.getLogger("oct2py").setLevel(logging.CRITICAL)
 
@@ -26,7 +27,7 @@ data_path = Path(__file__).resolve().parent.parent / "model" / "input" / "data_c
 
 class Dsocalculationservice(DsocalculationserviceBase):
 
-    def init_calculation_service(self, energy_system: esdl.EnergySystem, line_index, line_index_2):
+    def init_calculation_service(self, energy_system: esdl.EnergySystem):
         LOGGER.info("init calculation service")
         price_data = pd.read_csv(data_path, low_memory=False)
         price_data = price_data[:-96]#.drop(columns=['Unnamed: 0'])
@@ -45,8 +46,13 @@ class Dsocalculationservice(DsocalculationserviceBase):
                             'node':[18,15,179,41,183,12,42,145,146,147],
                             'location':['Zone2','Zone2','Zone2','Zone2','Zone2','Zone1','Zone1','Zone1','Zone1','Zone1']}) 
 
-        self.profiles = {} 
-        self.start_time = None
+        mp = start_instance()
+        base_mva = 100
+        mpc = esdl2mat(energy_system, base_mva)
+        sol_origin = mp.runpf(mpc,verbose=False)
+        self.profiles = extract_profiles(energy_system)
+        self.start_time = self.profiles["start"]
+        print(f"3.0----Run in DSO: run power flow calculation, profiles: {len(self.profiles)}")
 
         self.dso = DSO()
         self.dso.flag_step = True
@@ -54,12 +60,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.month = month
         self.dso.day = day_start
         self.dso.rate_val = 1
-        self.dso.line_index = line_index
-        self.dso.line_index_2 = line_index_2
+        self.dso.line_index = 2
+        self.dso.line_index_2 = 3
         
-        self.dso.sol_origin = energy_system
+        self.dso.sol_origin = sol_origin #energy_system
         self.dso.brp_location = BRP_location
-        # self.dso.sol_origin = self.esdl_to_matpower(energy_system,None)
         self.dso.flexibility_upward = pd.DataFrame({'id':[0,1,2,3,4],
                                                 'name':['PV_house_G1','PV_house_G2','PV_house_G3','PV_house_G4','PV_house_G5'],
                                                 'node':[12,42,145,146,147], #12,42,145,146,147
@@ -77,83 +82,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         for esdl_id in self.simulator_configuration.esdl_ids:
             LOGGER.info(f"Example of iterating over esdl ids: {esdl_id}")
 
-        # esdl_path = "src/model/input/case_file_2023_05_01_12_00.esdl"
-        # handler = EnergySystemHandler()
-        # handler.load_file(str(esdl_path))
-        # print('-------handler: ', handler)
-
-        # self.energy_system = handler.get_energy_system()
-        # print('-------self.energy_system: ', self.energy_system)
-
-    def esdl_to_matpower(self, energy_system, gencost_rows=None):
-        """
-        Reconstruct the MATPOWER case in memory.
-        """
-        buses = []
-        generators = []
-        branches = []
-        base_mva = 100
-
-        for obj in energy_system: #.eAllContents():
-
-            obj_id = getattr(obj, "id", "") or ""
-            description = (getattr(obj, "description", None) or "")
-
-            if not description: continue
-
-            if not obj_id.startswith((
-                "bus_",
-                "generator_",
-                "branch_",)): continue
-
-            data = json.loads(description)
-            row = data["matpower_row"]
-
-            if obj_id.startswith("bus_"):
-                order = int(obj_id.removeprefix("bus_"))
-                buses.append((order, row))
-
-            elif obj_id.startswith("generator_"):
-                order = int(
-                    obj_id.removeprefix("generator_"))
-                generators.append((order, row))
-
-            elif obj_id.startswith("branch_"):
-                order = int(
-                    obj_id.removeprefix("branch_"))
-                branches.append((order, row))
-
-        if not buses or not generators or not branches:
-            raise ValueError(
-                "ESDL has incomplete MATPOWER data")
-
-        # Stable original ordering
-        buses.sort(key=lambda x: x[0])
-        generators.sort(key=lambda x: x[0])
-        branches.sort(key=lambda x: x[0])
-
-        mpc = {
-            "version": "2",
-            "baseMVA": float(base_mva),
-
-            "bus": np.array(
-                [row for _, row in buses],
-                dtype=float,),
-
-            "gen": np.array(
-                [row for _, row in generators],
-                dtype=float,),
-
-            "branch": np.array(
-                [row for _, row in branches],
-                dtype=float,),}
-
-        if gencost_rows is not None:
-            mpc["gencost"] = np.array(
-                gencost_rows,
-                dtype=float,)
-
-        return mpc
+        LOGGER.info("DSO initialized from ESDL and initial power flow converged")
 
     def cal_new_vol(self,MOL_step,brp_rt_vol_1, brp_rt_vol_2, bsp_da_vol):
         '''
@@ -280,9 +209,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
                 #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
                 #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
                 #    'new_node':[df_MOL_up['node'].extend(df_MOL_down['node'])],
-                   'new_loading':new_loading,
-                   'loading_near_rt_1': loading_near_rt_1,
-                   'loading_near_rt_2': loading_near_rt_2,
+                   'new_loading':new_loading[0],
+                   'loading_near_rt_1': loading_near_rt_1[0],
+                   'loading_near_rt_2': loading_near_rt_2[0],
                    'df_mol_up': json.dumps(df_MOL_up),
                    'df_mol_down':json.dumps(df_MOL_down),
                    'mol_update': json.dumps(new_MOL),
@@ -415,28 +344,6 @@ if __name__ == "__main__":
     LOGGER.info(f"1.0----Run in DSO: start_time: {start_time}")
     helics_simulation_executor.start_simulation()
     LOGGER.info(f"2.0----Run in DSO: start simulation")
-
-    handler = EnergySystemHandler(energy_system=energy_system)
-    mp = start_instance()
-    with TemporaryDirectory(prefix="dso-esdl-") as directory:
-        esdl_path = str(Path(directory) / "scenario.esdl")
-        handler.save(filename=esdl_path)
-
-        mpc = esdl2mat(esdl_path, 100)
-        profiles = extract_profiles(esdl_path)
-
-    sol_origin = mp.runpf(mpc,verbose=False)
-    LOGGER.info(f"3.0----Run in DSO: run power flow calculation, profiles: {len(profiles)}")
-    start_time = profiles["start"]
-    line_index = 2
-    line_index_2 = 3
-
-    helics_simulation_executor.init_calculation_service(sol_origin, line_index, line_index_2)
-    helics_simulation_executor.profiles = profiles
-    helics_simulation_executor.start_time = start_time
-    LOGGER.info(f"4.0----Run in DSO: after initialization")
-
-    
     helics_simulation_executor.stop_simulation()
 
     end_time = time.time()

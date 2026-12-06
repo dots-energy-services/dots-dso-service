@@ -12,9 +12,7 @@ test
 #### Input parameters
 |Name            |esdl_type            |data_type            |unit            |description            |
 |----------------|---------------------|---------------------|----------------|-----------------------|
-|volume|EnergySystem|VECTOR|MW|Accepted volume from TSO MOL|
-|price|EnergySystem|VECTOR|EUR/MWh|Price from TSO MOL|
-|node|EnergySystem|VECTOR|W|Node output|
+|mol|EnergySystem|STRING||TSO MOL|
 |buy_nrt_brp|ElectricityDemand|DOUBLE|MW|Buy volume in near real-time from BRP|
 |bsp_da_x_buy|ElectricityCommodity|VECTOR|MW|Buy volume in day-ahead from BSP|
 |brp_da_x_buy|ElectricityDemand|VECTOR|MW|Buy volume in day-ahead from BRP|
@@ -63,7 +61,7 @@ DSO check congestion situation in their network with volume BRP under dual price
 |brp_da_x_buy|ElectricityDemand|VECTOR|kWh|Volume buy in day-ahead of BRP|
 |rt_single_buy|ElectricityDemand|DOUBLE|kWh|Volume buy in real-time of BRP under single pricing|
 |rt_dual_buy|ElectricityDemand|DOUBLE|kWh|Volume buy in real-time of BRP under dual pricing|
-|mol|EnergySystem|STRING||Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)|
+|mol|ElectricityNetwork|STRING||Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)|
 |df_mol_up|ElectricityNetwork|STRING||Upward flexibility needed to solve congestion after validation |
 |df_mol_down|ElectricityNetwork|STRING||Downward flexibility needed to solve congestion after validation|
 |mol_update|ElectricityNetwork|STRING||Updated MOL for later check congestion|

@@ -22,25 +22,11 @@
             "offset_in_seconds" : 0,
             "inputs" : [
                 {
-                    "name" : "volume",
+                    "name" : "mol",
                     "esdl_type": "EnergySystem",
-                    "data_type" : "VECTOR",
-                    "description" : "Accepted volume from TSO MOL",
-                    "unit" : "MW"
-                },
-                {
-                    "name" : "price",
-                    "esdl_type": "EnergySystem",
-                    "data_type" : "VECTOR",
-                    "description" : "Price from TSO MOL",
-                    "unit" : "EUR/MWh"
-                },
-                {
-                    "name" : "node",
-                    "esdl_type": "EnergySystem",
-                    "data_type" : "VECTOR",
-                    "description" : "Node output",
-                    "unit" : "W"
+                    "data_type" : "STRING",
+                    "description" : "TSO MOL",
+                    "unit" : ""
                 },
                 {
                     "name" : "buy_nrt_brp",

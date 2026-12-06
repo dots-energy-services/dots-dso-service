@@ -1,9 +1,13 @@
 import argparse
 import json
 import re
-import xml.etree.ElementTree as ET
 from pathlib import Path
 import numpy as np
+
+if __package__:
+    from .esdl2mat import _attribute, _esdl_objects, read_metadata
+else:
+    from esdl2mat import _attribute, _esdl_objects, read_metadata
 
 
 GEN_COLUMNS = 22
@@ -11,25 +15,13 @@ BUS_COLUMNS = 13
 BRANCH_COLUMNS = 13
 
 
-def read_metadata(element):
-    """Read JSON metadata stored in an ESDL object's description attribute."""
-    raw = element.get("description", "")
-    if not raw:
-        return None
-    try:
-        data = json.loads(raw)
-    except (ValueError, TypeError):
-        return None
-    return data if isinstance(data, dict) else None
-
-
 def _asset_name(element):
-    return element.get("name", element.get("id", "unknown"))
+    return _attribute(element, "name", _attribute(element, "id", "unknown"))
 
 
 def extract_profiles(esdl_file):
     """
-    Extract embedded load/generator profiles from ESDL.
+    Extract embedded profiles from an EnergySystem, XML root, or ESDL path.
 
     Returns a dictionary designed for direct use by a simulation service:
 
@@ -53,7 +45,7 @@ def extract_profiles(esdl_file):
     generator_by_bus is a list because MATPOWER can contain multiple generators
     on the same bus.
     """
-    root = ET.parse(esdl_file).getroot()
+    root, elements = _esdl_objects(esdl_file)
     system_info = read_metadata(root) or {}
 
     result = {
@@ -65,7 +57,7 @@ def extract_profiles(esdl_file):
         "generator_by_bus": {},
     }
 
-    for element in root.iter():
+    for element in elements:
         data = read_metadata(element)
         if not data or "profile" not in data:
             continue
@@ -74,7 +66,7 @@ def extract_profiles(esdl_file):
         if kind not in {"load", "gen"}:
             continue
 
-        asset_id = element.get("id", "unknown")
+        asset_id = _attribute(element, "id", "unknown")
         bus = data.get("network_bus")
         if bus is None:
             row = data.get("matpower_row", {})
@@ -144,7 +136,7 @@ def profiles_at_timestep(profiles, step):
             raise IndexError(
                 f"step {step} outside profile for {asset_id}; length={len(item['p'])}"
             )
-        name = item.get("name") or asset_id
+        name = asset_id # item.get("name") or asset_id
         dict_gen_load_tm[name] = [item["p"][step], item["q"][step]]
         load_dict[name] = int(item["bus"])
 
@@ -153,7 +145,7 @@ def profiles_at_timestep(profiles, step):
             raise IndexError(
                 f"step {step} outside profile for {asset_id}; length={len(item['p'])}"
             )
-        name = item.get("name") or asset_id
+        name = asset_id # item.get("name") or 
         dict_gen_load_tm[name] = [item["p"][step], item["q"][step]]
         gen_dict[name] = int(item["bus"])
 
@@ -162,7 +154,7 @@ def profiles_at_timestep(profiles, step):
 
 def esdl2mat(esdl_file, base_mva=None):
     """Extract original numerical MATPOWER rows from ESDL assets."""
-    root = ET.parse(esdl_file).getroot()
+    root, elements = _esdl_objects(esdl_file)
     system_info = read_metadata(root) or {}
 
     if base_mva is None:
@@ -175,7 +167,7 @@ def esdl2mat(esdl_file, base_mva=None):
     matrices = {"bus": [], "gen": [], "branch": []}
     expected_columns = {"bus": BUS_COLUMNS, "gen": GEN_COLUMNS, "branch": BRANCH_COLUMNS}
 
-    for element in root.iter():
+    for element in elements:
         data = read_metadata(element)
         if data is None:
             continue
@@ -184,7 +176,7 @@ def esdl2mat(esdl_file, base_mva=None):
         if kind not in matrices:
             continue
 
-        element_id = element.get("id", "unknown")
+        element_id = _attribute(element, "id", "unknown")
         if "matpower_row" not in data:
             raise ValueError(f"Missing MATPOWER row on {element_id}")
         if "row_index" not in data:

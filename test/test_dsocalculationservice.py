@@ -20,6 +20,7 @@ from matpower import start_instance
 from esdl2mat import esdl2mat, save_matpower
 from esdl2mat_with_profiles import extract_profiles, profiles_at_timestep
 import json
+import xml.etree.ElementTree as ET
 
 BROKER_TEST_PORT = 23404
 START_DATE_TIME = datetime(2024, 1, 1, 0, 0, 0)
@@ -43,21 +44,19 @@ class Test(unittest.TestCase):
 
         mp = start_instance()
         base_mva = 100
-        mpc = esdl2mat(esdl_path, base_mva) 
-        # save_matpower(mpc, 'src/model/input/test_data/output_file_reconstructed_network.m')
-        # mpc = mp.loadcase('src/model/input/test_data/output_file_reconstructed_network.m', verbose=False)
+        mpc = esdl2mat(self.energy_system, base_mva)
 
         self.sol_origin = mp.runpf(mpc,verbose=False)
-        self.profiles = extract_profiles(esdl_path)
+        self.profiles = extract_profiles(self.energy_system)
         self.start_time = self.profiles["start"]
-        
+        print('--- Test setup completed ---, statr time: ', self.start_time, ' profiles: ', len(self.profiles))
 
     def test_example(self):
         print('--- Test DSO validation ---')
         service = Dsocalculationservice()
         line_index = 2
         line_index_2 = 3
-        service.init_calculation_service(self.sol_origin, line_index, line_index_2)
+        service.init_calculation_service(self.energy_system)
         service.profiles = self.profiles
         service.start_time = self.start_time
 
@@ -106,7 +105,7 @@ class Test(unittest.TestCase):
         service = Dsocalculationservice()
         line_index = 2
         line_index_2 = 3
-        service.init_calculation_service(self.sol_origin, line_index, line_index_2)
+        service.init_calculation_service(self.energy_system)
         # service.sol_origin = self.sol_origin
         mol =  json.dumps({'volume': [0.0, 0.275, 0.1, 0.0, 0.0, 0.0, -0.275, -0.1, 0.0, 0.0], 
                'price': [25, 30, 20, 40, 35, 5, 10, 15, -5, -10], 
@@ -153,7 +152,7 @@ class Test(unittest.TestCase):
         service = Dsocalculationservice()
         line_index = 2
         line_index_2 = 3
-        service.init_calculation_service(self.sol_origin, line_index, line_index_2)
+        service.init_calculation_service(self.energy_system)
         service.profiles = self.profiles
         service.start_time = self.start_time
 
