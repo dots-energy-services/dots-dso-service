@@ -29,16 +29,15 @@ class Dsocalculationservice(DsocalculationserviceBase):
 
     def init_calculation_service(self, energy_system: esdl.EnergySystem):
         LOGGER.info("init calculation service")
-        self.param_dict = {
-                        'mol': json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
+        self.mol = json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
                                 'price': [25,30,20,40,35,5,10,15,-5,-10],
-                                'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}),
-                        'buy_nrt_brp': 150,
-                        'bsp_da_x_buy': [50,0, 0, 10, 20,40,0, 10],
-                        'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
-                        'x_up_ls_mw': np.arange(0, 1, 0.01), 
-                        'x_dn_ls_mw': np.arange(-1, 0, 0.01), }
-            
+                                'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]})
+        self.buy_nrt_brp = 150
+        self.bsp_da_x_buy = [50,0, 0, 10, 20,40,0, 10]
+        self.brp_da_x_buy = [200 ,10, 0, 30, 60,20, 30]
+        self.x_up_ls_mw = np.arange(0, 1, 0.01)
+        self.x_dn_ls_mw = np.arange(-1, 0, 0.01)
+
         price_data = pd.read_csv(data_path, low_memory=False)
         price_data = price_data[:-96]#.drop(columns=['Unnamed: 0'])
         price_data['Date'] = pd.to_datetime(price_data['Date'])
@@ -132,7 +131,6 @@ class Dsocalculationservice(DsocalculationserviceBase):
         list_time = pd.date_range(start=self.start_time, periods=24*366, freq='1h').tolist()
         
         ret_val = {}
-        param_dict = self.param_dict
         # mol_volume = get_vector_param_with_name(param_dict, "volume")[0] # returns the first value in param dict with "PV_Dispatch" in the key name
         # mol_price = get_vector_param_with_name(param_dict, "price")[0] # returns all the values as a list in param_dict with "PV_Dispatch" in the key name
         # mol_node = get_vector_param_with_name(param_dict, "node")[0]
