@@ -21,6 +21,8 @@ from esdl2mat import esdl2mat, save_matpower
 from esdl2mat_with_profiles import extract_profiles, profiles_at_timestep
 import json
 import xml.etree.ElementTree as ET
+from unittest.mock import Mock
+from unittest.mock import patch
 
 BROKER_TEST_PORT = 23404
 START_DATE_TIME = datetime(2024, 1, 1, 0, 0, 0)
@@ -54,6 +56,7 @@ class Test(unittest.TestCase):
     def test_example(self):
         print('--- Test DSO validation ---')
         service = Dsocalculationservice()
+        service.influx_connector = Mock(spec=service.influx_connector)
         line_index = 2
         line_index_2 = 3
         service.init_calculation_service(self.energy_system)
@@ -69,36 +72,40 @@ class Test(unittest.TestCase):
                        'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
                        'x_up_ls_mw': np.arange(0, 1, 0.01), 
                        'x_dn_ls_mw': np.arange(-1, 0, 0.01), }
-    
-        for i in range(0,3):
-            time_step_info = TimeStepInformation(i, 1)
-            
-            ret_val = service.dso_validation(flex_params, 
-                                         datetime(2024,1,1),
-                                         time_step_info, 
-                                         TEST_ID, 
-                                         self.energy_system)
-            
-            # new_volume = ret_val["new_volume"]
-            # new_price = ret_val["new_price"]
-            # new_node = ret_val["new_node"]
-            new_loading = ret_val["new_loading"]
-            df_mol_up = ret_val["df_mol_up"]
-            df_mol_down = ret_val["df_mol_down"]
-            mol_update = ret_val["mol_update"]
-            loading_nrt_1 = ret_val["loading_near_rt_1"]
-            congestion_flag = ret_val["congestion_flag"]
-            dso_step = ret_val["dso_step"]
 
-            mol = ret_val["mol"]
-            print(i, '--- MOL: ', mol)
-            print(i, '----df bound new:\n', mol_update)
-            print(i, '--- df mol up: \n',  df_mol_up)
-            print(i, '--- df mol dn: \n',  df_mol_down)
-            print(i, '--- loading_nrt_1: \n',  loading_nrt_1)
-            print(i, '--- new loading: \n',  new_loading)
-            print(i, '--- congestion flag: \n',  congestion_flag)
-            print(i, '--- DSO step: \n',  dso_step)
+        with patch.object(service.influx_connector, "set_time_step_data_point") as write_point:
+            for i in range(0,3):
+                time_step_info = TimeStepInformation(i, 1)
+                
+                ret_val = service.dso_validation(flex_params, 
+                                            datetime(2024,1,1),
+                                            time_step_info, 
+                                            TEST_ID, 
+                                            self.energy_system)
+                
+                # new_volume = ret_val["new_volume"]
+                # new_price = ret_val["new_price"]
+                # new_node = ret_val["new_node"]
+                new_loading = ret_val["new_loading"]
+                df_mol_up = ret_val["df_mol_up"]
+                df_mol_down = ret_val["df_mol_down"]
+                mol_update = ret_val["mol_update"]
+                loading_nrt_1 = ret_val["loading_near_rt_1"]
+                congestion_flag = ret_val["congestion_flag"]
+                dso_step = ret_val["dso_step"]
+
+                mol = ret_val["mol"]
+                print(i, '--- MOL: ', mol)
+                print(i, '----df bound new:\n', mol_update)
+                print(i, '--- df mol up: \n',  df_mol_up)
+                print(i, '--- df mol dn: \n',  df_mol_down)
+                print(i, '--- loading_nrt_1: \n',  loading_nrt_1)
+                print(i, '--- new loading: \n',  new_loading)
+                print(i, '--- congestion flag: \n',  congestion_flag)
+                print(i, '--- DSO step: \n',  dso_step)
+            write_point.assert_called_with(
+                    TEST_ID, "new_loading", datetime(2024, 1, 1), float(ret_val["new_loading"]))
+        self.assertEqual(write_point.call_count, 3)
 
     def test_power_flow_calculation(self):
         print('--- Test power flow calculation ---')
