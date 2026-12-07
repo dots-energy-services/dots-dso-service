@@ -3,10 +3,7 @@ from typing import List
 
 @dataclass
 class DsoValidationOutput:
-    new_volume : List | None = None
     new_loading : List | None = None
-    new_price : List | None = None
-    new_node : List | None = None
     df_mol_up : str | None = None
     df_mol_down : str | None = None
     mol_update : str | None = None

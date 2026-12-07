@@ -47,22 +47,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         
             PublicationDescription(global_flag=True, 
                                     esdl_type="ElectricityNetwork",
-                                    output_name="new_volume",
-                                    output_unit="MW", 
-                                    data_type=h.HelicsDataType.VECTOR),
-            PublicationDescription(global_flag=True, 
-                                    esdl_type="ElectricityNetwork",
                                     output_name="new_loading",
-                                    output_unit="", 
-                                    data_type=h.HelicsDataType.VECTOR),
-            PublicationDescription(global_flag=True, 
-                                    esdl_type="ElectricityNetwork",
-                                    output_name="new_price",
-                                    output_unit="EUR/MWh", 
-                                    data_type=h.HelicsDataType.VECTOR),
-            PublicationDescription(global_flag=True, 
-                                    esdl_type="ElectricityNetwork",
-                                    output_name="new_node",
                                     output_unit="", 
                                     data_type=h.HelicsDataType.VECTOR),
             PublicationDescription(global_flag=True, 
@@ -166,7 +151,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         ]
         power_flow_calculation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
-            offset=100, 
+            offset=1, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 
@@ -215,11 +200,11 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
             SubscriptionDescription(esdl_type="ElectricityNetwork", 
                                     input_name="loading_near_rt_1", 
                                     input_unit="", 
-                                    input_type=h.HelicsDataType.VECTOR),
+                                    input_type=h.HelicsDataType.DOUBLE),
             SubscriptionDescription(esdl_type="ElectricityNetwork", 
                                     input_name="loading_near_rt_2", 
                                     input_unit="", 
-                                    input_type=h.HelicsDataType.VECTOR),
+                                    input_type=h.HelicsDataType.DOUBLE),
         ]
         power_flow_calculation_dual_outputs = [
         
@@ -236,7 +221,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         ]
         power_flow_calculation_dual_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
-            offset=100, 
+            offset=1, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 

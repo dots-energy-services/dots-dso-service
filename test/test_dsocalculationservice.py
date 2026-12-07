@@ -183,8 +183,8 @@ class Test(unittest.TestCase):
         flex_params = {
                         'rt_single_buy': 150,
                         'rt_dual_buy': 50,
-                        'loading_near_rt_1': [1.01], # or get from the validation service
-                        'loading_near_rt_2': [0.91], # or get from the validation service
+                        'loading_near_rt_1': 1.01, # or get from the validation service
+                        'loading_near_rt_2': 0.91, # or get from the validation service
                         'bsp_da_x_buy': [50,0, 0, 10, 20,40,0, 10],
                         'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
                         'df_mol_up': df_mol_up,

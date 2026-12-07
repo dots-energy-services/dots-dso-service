@@ -33,21 +33,21 @@
                     "esdl_type": "ElectricityDemand",
                     "data_type" : "DOUBLE",
                     "description" : "Buy volume in near real-time from BRP",
-                    "unit" : "MW"
+                    "unit" : "kWh"
                 },
                 {
                     "name" : "bsp_da_x_buy",
                     "esdl_type": "ElectricityCommodity",
                     "data_type" : "VECTOR",
                     "description" : "Buy volume in day-ahead from BSP",
-                    "unit" : "MW"
+                    "unit" : "kWh"
                 },
                 {
                     "name" : "brp_da_x_buy",
                     "esdl_type": "ElectricityDemand",
                     "data_type" : "VECTOR",
                     "description" : "Buy volume in day-ahead from BRP",
-                    "unit" : "MW"
+                    "unit" : "kWh"
                 },
                 {
                     "name" : "x_up_ls_mw",
@@ -66,27 +66,9 @@
             ],
             "outputs" : [
                 {
-                    "name" : "new_volume",
-                    "data_type" : "VECTOR",
-                    "description" : "Send back validated volume to TSO",
-                    "unit" : "MW"
-                },
-                {
                     "name" : "new_loading",
                     "data_type" : "VECTOR",
                     "description" : "Send back loading to TSO for check",
-                    "unit" : ""
-                },
-                {
-                    "name" : "new_price",
-                    "data_type" : "VECTOR",
-                    "description" : "Send back price to TSO for check",
-                    "unit" : "EUR/MWh"
-                },
-                {
-                    "name" : "new_node",
-                    "data_type" : "VECTOR",
-                    "description" : "Send back node output to TSO for check",
                     "unit" : ""
                 },
                 {
@@ -276,14 +258,14 @@
                 {
                     "name" : "loading_near_rt_1",
                     "esdl_type": "ElectricityNetwork",
-                    "data_type" : "VECTOR",
+                    "data_type" : "DOUBLE",
                     "description" : "Loading near real-time 1",
                     "unit" : ""
                 },
                 {
                     "name" : "loading_near_rt_2",
                     "esdl_type": "ElectricityNetwork",
-                    "data_type" : "VECTOR",
+                    "data_type" : "DOUBLE",
                     "description" : "Loading near real-time 2",
                     "unit" : ""
                 }

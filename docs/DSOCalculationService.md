@@ -21,10 +21,7 @@ test
 #### Output values
 |Name             |data_type             |unit             |description             |
 |-----------------|----------------------|-----------------|------------------------|
-|new_volume|VECTOR|MW|Send back validated volume to TSO|
 |new_loading|VECTOR||Send back loading to TSO for check|
-|new_price|VECTOR|EUR/MWh|Send back price to TSO for check|
-|new_node|VECTOR||Send back node output to TSO for check|
 |df_mol_up|STRING||Send back upward flexibility limit for later check congestion|
 |df_mol_down|STRING|MW|Send back downward flexibility limit for later check congestion|
 |mol_update|STRING||Send back updated MOL to TSO|
@@ -65,8 +62,8 @@ DSO check congestion situation in their network with volume BRP under dual price
 |df_mol_up|ElectricityNetwork|STRING||Upward flexibility needed to solve congestion after validation |
 |df_mol_down|ElectricityNetwork|STRING||Downward flexibility needed to solve congestion after validation|
 |mol_update|ElectricityNetwork|STRING||Updated MOL for later check congestion|
-|loading_near_rt_1|ElectricityNetwork|VECTOR||Loading near real-time 1|
-|loading_near_rt_2|ElectricityNetwork|VECTOR||Loading near real-time 2|
+|loading_near_rt_1|ElectricityNetwork|DOUBLE||Loading near real-time 1|
+|loading_near_rt_2|ElectricityNetwork|DOUBLE||Loading near real-time 2|
 #### Output values
 |Name             |data_type             |unit             |description             |
 |-----------------|----------------------|-----------------|------------------------|

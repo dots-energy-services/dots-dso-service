@@ -326,9 +326,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
         # check congestion with original BRP RT volume (if don't update BRP RT volume with dual price)
         self.dso.MOL_step = mol
         self.dso.buy_DA = buy_DA
-        if loading_near_rt_1[0] >= 1 and loading_near_rt_2[0] < 1:
+        if loading_near_rt_1 >= 1 and loading_near_rt_2 < 1:
             df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_single ,buy_DA_bsp[step])
-        elif loading_near_rt_1[0] < 1 and loading_near_rt_2[0] >= 1:
+        elif loading_near_rt_1 < 1 and loading_near_rt_2 >= 1:
             df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_dual ,buy_DA)
         else:
             df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_dual ,buy_DA)
