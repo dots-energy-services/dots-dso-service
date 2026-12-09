@@ -1,5 +1,10 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <esdl:EnergySystem xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:esdl="http://www.tno.nl/esdl" description="{&quot;profile_start_time&quot;: &quot;2023-05-01 00:00:00&quot;, &quot;matpower_type&quot;: &quot;system&quot;, &quot;baseMVA&quot;: 100.0, &quot;profile_time_step_seconds&quot;: 900}" id="ff453e7b-5058-41b2-8491-02f3d3087819" name="Combined_TSO_DSO_Network">
+  <energySystemInformation xsi:type="esdl:EnergySystemInformation" id="8c79e632-1d89-4198-b055-157856e6fc9f">
+    <carriers xsi:type="esdl:Carriers" id="02fafa20-a1bd-488e-a4db-f3c0ca7ff51a">
+      <carrier xsi:type="esdl:ElectricityCommodity" id="d88696c0-b536-466b-adbf-429f282afeab" name="Electricity"/>
+    </carriers>
+  </energySystemInformation>
   <instance xsi:type="esdl:Instance" id="ab79e3de-8476-4f7d-b969-45e2dba3ea4e" name="SimulationInstance">
     <area xsi:type="esdl:Area" id="8ddb2e9f-53e3-47b8-a4fe-9c758ee4f2f2" name="CombinedArea">
       <asset xsi:type="esdl:ElectricityNetwork" id="bus_1" description="{&quot;matpower_type&quot;: &quot;bus&quot;, &quot;row_index&quot;: 1, &quot;matpower_row&quot;: {&quot;id&quot;: 1, &quot;type&quot;: 3, &quot;Pd&quot;: 0.0, &quot;Qd&quot;: 0.0, &quot;Gs&quot;: 0.0, &quot;Bs&quot;: 0.0, &quot;area&quot;: 1.0, &quot;Vm&quot;: 1.05, &quot;Va&quot;: 0.0, &quot;baseKV&quot;: 135.0, &quot;zone&quot;: 1.0, &quot;Vmax&quot;: 1.06, &quot;Vmin&quot;: 0.94}}" name="Bus 1">

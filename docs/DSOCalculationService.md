@@ -13,9 +13,9 @@ test
 |Name            |esdl_type            |data_type            |unit            |description            |
 |----------------|---------------------|---------------------|----------------|-----------------------|
 |mol|EnergySystem|STRING||TSO MOL|
-|buy_nrt_brp|ElectricityDemand|DOUBLE|MW|Buy volume in near real-time from BRP|
-|bsp_da_x_buy|ElectricityCommodity|VECTOR|MW|Buy volume in day-ahead from BSP|
-|brp_da_x_buy|ElectricityDemand|VECTOR|MW|Buy volume in day-ahead from BRP|
+|buy_nrt_brp|ElectricityDemand|DOUBLE|kWh|Buy volume in near real-time from BRP|
+|bsp_da_x_buy|ElectricityCommodity|VECTOR|kWh|Buy volume in day-ahead from BSP|
+|brp_da_x_buy|ElectricityDemand|VECTOR|kWh|Buy volume in day-ahead from BRP|
 |x_up_ls_mw|EnergySystem|VECTOR|MW|Upward flexibility limit shared by TSO (available upward flexibility from BSP)|
 |x_dn_ls_mw|EnergySystem|VECTOR|MW|Downward flexibility limit shared by TSO (available downward flexibility from BSP)|
 #### Output values
@@ -23,7 +23,7 @@ test
 |-----------------|----------------------|-----------------|------------------------|
 |new_loading|VECTOR||Send back loading to TSO for check|
 |df_mol_up|STRING||Send back upward flexibility limit for later check congestion|
-|df_mol_down|STRING|MW|Send back downward flexibility limit for later check congestion|
+|df_mol_down|STRING||Send back downward flexibility limit for later check congestion|
 |mol_update|STRING||Send back updated MOL to TSO|
 |mol|STRING||Send back original MOL from TSO for later check congestion|
 |loading_near_rt_1|DOUBLE||Loading in near rt in zone 1|

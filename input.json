@@ -81,7 +81,7 @@
                     "name" : "df_mol_down",
                     "data_type" : "STRING",
                     "description" : "Send back downward flexibility limit for later check congestion",
-                    "unit" : "MW"
+                    "unit" : ""
                 },
                 {
                     "name" : "mol_update",
