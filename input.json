@@ -115,7 +115,7 @@
                 },
                 {
                     "name" : "dso_step",
-                    "data_type" : "DOUBLE",
+                    "data_type" : "VECTOR",
                     "description" : "The current step in the DSO process",
                     "unit" : ""
                 }

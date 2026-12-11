@@ -11,7 +11,7 @@ class DsoValidationOutput:
     loading_near_rt_1 : float | None = None
     loading_near_rt_2 : float | None = None
     congestion_flag : bool | None = None
-    dso_step : float | None = None
+    dso_step : List | None = None
 
 @dataclass
 class PowerFlowCalculationOutput:

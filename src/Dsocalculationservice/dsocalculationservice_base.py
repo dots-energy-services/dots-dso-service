@@ -89,7 +89,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
                                     esdl_type="ElectricityNetwork",
                                     output_name="dso_step",
                                     output_unit="", 
-                                    data_type=h.HelicsDataType.DOUBLE),
+                                    data_type=h.HelicsDataType.VECTOR),
         ]
         dso_validation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,

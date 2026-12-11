@@ -66,7 +66,8 @@ class Test(unittest.TestCase):
         flex_params = {
                        'mol': json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
                                'price': [25,30,20,40,35,5,10,15,-5,-10],
-                               'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}),
+                               'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                               'type': ['upward', 'upward', 'upward', 'upward', 'upward', 'downward', 'downward', 'downward', 'downward', 'downward']}),
                        'buy_nrt_brp': 150,
                        'bsp_da_x_buy': [50,0, 0, 10, 20,40,0, 10],
                        'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
@@ -91,6 +92,7 @@ class Test(unittest.TestCase):
                 df_mol_down = ret_val["df_mol_down"]
                 mol_update = ret_val["mol_update"]
                 loading_nrt_1 = ret_val["loading_near_rt_1"]
+                loading_nrt_2 = ret_val["loading_near_rt_2"]
                 congestion_flag = ret_val["congestion_flag"]
                 dso_step = ret_val["dso_step"]
 
@@ -103,34 +105,9 @@ class Test(unittest.TestCase):
                 print(i, '--- new loading: \n',  new_loading)
                 print(i, '--- congestion flag: \n',  congestion_flag)
                 print(i, '--- DSO step: \n',  dso_step)
-            write_point.assert_called_with(
-                    TEST_ID, "new_loading", datetime(2024, 1, 1), float(ret_val["new_loading"]))
-        self.assertEqual(write_point.call_count, 3)
 
-    def test_power_flow_calculation(self):
-        print('--- Test power flow calculation ---')
-        service = Dsocalculationservice()
-        line_index = 2
-        line_index_2 = 3
-        service.init_calculation_service(self.energy_system)
-        # service.sol_origin = self.sol_origin
-        mol =  json.dumps({'volume': [0.0, 0.275, 0.1, 0.0, 0.0, 0.0, -0.275, -0.1, 0.0, 0.0], 
-               'price': [25, 30, 20, 40, 35, 5, 10, 15, -5, -10], 
-               'node': [12, 42, 145, 146, 147, 18, 15, 179, 41, 183], 
-               'type': ['upward', 'upward', 'upward', 'upward', 'upward', 'downward', 'downward', 'downward', 'downward', 'downward']})
-
-        df_mol_up = json.dumps({'flex':[0]*5, 
-                     'price':[25, 30, 20, 40, 35, ], 
-                     'node':[12, 42, 145, 146, 147]})
-        df_mol_down = json.dumps({'flex':[0]*5, 
-                       'price':[5, 10, 15, -5, -10], 
-                       'node':[18, 15, 179, 41, 183]})
-        mol_update = json.dumps({'node': [12,42,145,146,147,18,15,179,41,183],
-                            'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-                            'price': [25,30,20,40,35,5,10,15,-5,-10],
-                            'type': ['upward', 'upward', 'upward', 'upward', 'upward', 'downward', 'downward', 'downward', 'downward', 'downward']})
-
-        flex_params = {
+                # Power flow calculation with the new MOL and df_mol_up, df_mol_down
+                flex_params_pf = {
                        'rt_single_buy': 150,
                         'bsp_da_x_buy': [50,0, 0, 10, 20,40,0, 10],
                         'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
@@ -139,52 +116,25 @@ class Test(unittest.TestCase):
                        'mol_update': mol_update,
                        'mol': mol
                        }
-        service.profiles = self.profiles
-        service.start_time = self.start_time
-        for i in range(0,3):
-            
-            time_step_info = TimeStepInformation(i,1)
-            ret_val = service.power_flow_calculation(flex_params, 
-                                                    datetime(2024,1,1),
-                                                    time_step_info, 
-                                                    TEST_ID, 
-                                                    self.energy_system)
-            loading_no_coor = ret_val["loading_no_coor"]
-            loading = ret_val["loading"]
-            print('----Loading without coordination: ',i, loading_no_coor)
-            print('----Loading with coordination: ',i, loading)
 
-    def test_power_flow_calculation_dual(self):
-        print('--- Test power flow calculation dual ---')
-        service = Dsocalculationservice()
-        line_index = 2
-        line_index_2 = 3
-        service.init_calculation_service(self.energy_system)
-        service.profiles = self.profiles
-        service.start_time = self.start_time
+                service.profiles = self.profiles
+                service.start_time = self.start_time
+                time_step_info = TimeStepInformation(i,1)
+                ret_val_single = service.power_flow_calculation(flex_params_pf, 
+                                                        datetime(2024,1,1),
+                                                        time_step_info, 
+                                                        TEST_ID, 
+                                                        self.energy_system)
+                loading_no_coor = ret_val_single["loading_no_coor"]
+                loading = ret_val_single["loading"]
+                print('----Loading without coordination: ',i, loading_no_coor)
+                print('----Loading with coordination: ',i, loading)
 
-        # service.sol_origin = self.sol_origin
-        mol = json.dumps({'volume': [0.0, 0.275, 0.1, 0.0, 0.0, 0.0, -0.275, -0.1, 0.0, 0.0], 
-                'price': [25, 30, 20, 40, 35, 5, 10, 15, -5, -10], 
-                'node': [12, 42, 145, 146, 147, 18, 15, 179, 41, 183], 
-                'type': ['upward', 'upward', 'upward', 'upward', 'upward', 'downward', 'downward', 'downward', 'downward', 'downward']})
-
-        df_mol_up = json.dumps({'flex':[0]*5, 
-                        'price':[25, 30, 20, 40, 35, ], 
-                        'node':[12, 42, 145, 146, 147]})
-        df_mol_down = json.dumps({'flex':[0]*5, 
-                        'price':[5, 10, 15, -5, -10], 
-                        'node':[18, 15, 179, 41, 183]})
-        mol_update = json.dumps({'node': [12,42,145,146,147,18,15,179,41,183],
-                            'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-                            'price': [25,30,20,40,35,5,10,15,-5,-10],
-                            'type': ['upward', 'upward', 'upward', 'upward', 'upward', 'downward', 'downward', 'downward', 'downward', 'downward']})
-
-        flex_params = {
+                flex_params_dual = {
                         'rt_single_buy': 150,
                         'rt_dual_buy': 50,
-                        'loading_near_rt_1': 1.01, # or get from the validation service
-                        'loading_near_rt_2': 0.91, # or get from the validation service
+                        'loading_near_rt_1': loading_nrt_1, # or get from the validation service
+                        'loading_near_rt_2': loading_nrt_2, # or get from the validation service
                         'bsp_da_x_buy': [50,0, 0, 10, 20,40,0, 10],
                         'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
                         'df_mol_up': df_mol_up,
@@ -192,19 +142,22 @@ class Test(unittest.TestCase):
                         'mol_update': mol_update,
                         'mol': mol
                         }
-        
-        for i in range(0,3):
-            time_step_info = TimeStepInformation(i,1)
-            ret_val = service.power_flow_calculation_dual(flex_params, 
-                                                    datetime(2024,1,1),
-                                                    time_step_info, 
-                                                    TEST_ID, 
-                                                    self.energy_system)
-            loading_no_coor = ret_val["loading_no_coor_dual"]
-            loading = ret_val["loading_dual"]
-            print('----Loading without coordination: ',i, loading_no_coor)
-            print('----Loading with coordination: ',i, loading)
-        
+
+                time_step_info = TimeStepInformation(i,1)
+                ret_val_dual = service.power_flow_calculation_dual(flex_params_dual, 
+                                                        datetime(2024,1,1),
+                                                        time_step_info, 
+                                                        TEST_ID, 
+                                                        self.energy_system)
+                loading_no_coor = ret_val_dual["loading_no_coor_dual"]
+                loading = ret_val_dual["loading_dual"]
+                print('----Loading without coordination DUAL: ',i, loading_no_coor)
+                print('----Loading with coordination DUAL: ',i, loading)
+            
+                
+            write_point.assert_called_with(
+                    TEST_ID, "new_loading", datetime(2024, 1, 1), float(ret_val["new_loading"]))
+        self.assertEqual(write_point.call_count, 3)
 
 if __name__ == '__main__':
     unittest.main()

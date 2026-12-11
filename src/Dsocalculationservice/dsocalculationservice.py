@@ -214,6 +214,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
         else:
             congestion_flag = False
 
+        if step == 0:
+            step_ls = [0]
+        else:
+            step_ls = list(range(0, step+1))
+
         ret_val = {
                 #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
                 #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
@@ -226,7 +231,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'mol_update': json.dumps(new_MOL),
                    'mol': json.dumps(mol),
                    'congestion_flag': congestion_flag,
-                   'dso_step': step}
+                   'dso_step': step_ls}
 
         print('------ret_val in dso validation:', step, ret_val)
         self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, ret_val["new_loading"])
@@ -264,6 +269,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         dict_mol_up = json.loads(dict_mol_up_)
         dict_mol_down = json.loads(dict_mol_down_)
         new_MOL = json.loads(new_MOL_)
+        print('------new_MOL in dso power flow calculation:', step, new_MOL, node, type(new_MOL))
         
         new_MOL['node'] = node
 
