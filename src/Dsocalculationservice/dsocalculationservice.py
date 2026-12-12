@@ -7,8 +7,8 @@ from dots_infrastructure.Logger import LOGGER
 from esdl import EnergySystem
 from matplotlib.pyplot import step
 
-from src.Dsocalculationservice.dsocalculationservice_base import DsocalculationserviceBase
-from src.model.DSO_change_upper_lower_bound import DSO
+from Dsocalculationservice.dsocalculationservice_base import DsocalculationserviceBase
+from model.DSO_change_upper_lower_bound import DSO
 import time
 import psutil
 import pandas as pd
@@ -17,7 +17,9 @@ from pathlib import Path
 import logging
 import json
 from esdl.esdl_handler import EnergySystemHandler
-from src.model.input.esdl2mat_with_profiles import profiles_at_timestep
+from model.input.esdl2mat_with_profiles import profiles_at_timestep, extract_profiles
+from model.input.esdl2mat import esdl2mat, save_matpower
+from matpower import start_instance
 
 logging.getLogger("oct2py").setLevel(logging.CRITICAL)
 
@@ -25,8 +27,17 @@ data_path = Path(__file__).resolve().parent.parent / "model" / "input" / "data_c
 
 class Dsocalculationservice(DsocalculationserviceBase):
 
-    def init_calculation_service(self, energy_system: esdl.EnergySystem, line_index, line_index_2):
+    def init_calculation_service(self, energy_system: esdl.EnergySystem):
         LOGGER.info("init calculation service")
+        self.mol = json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
+                                'price': [25,30,20,40,35,5,10,15,-5,-10],
+                                'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]})
+        self.buy_nrt_brp = 150
+        self.bsp_da_x_buy = [50,0, 0, 10, 20,40,0, 10]
+        self.brp_da_x_buy = [200 ,10, 0, 30, 60,20, 30]
+        self.x_up_ls_mw = np.arange(0, 1, 0.01)
+        self.x_dn_ls_mw = np.arange(-1, 0, 0.01)
+
         price_data = pd.read_csv(data_path, low_memory=False)
         price_data = price_data[:-96]#.drop(columns=['Unnamed: 0'])
         price_data['Date'] = pd.to_datetime(price_data['Date'])
@@ -44,21 +55,26 @@ class Dsocalculationservice(DsocalculationserviceBase):
                             'node':[18,15,179,41,183,12,42,145,146,147],
                             'location':['Zone2','Zone2','Zone2','Zone2','Zone2','Zone1','Zone1','Zone1','Zone1','Zone1']}) 
 
-        self.profiles = {} 
-        self.start_time = None
+        mp = start_instance()
+        base_mva = 100
+        mpc = esdl2mat(energy_system, base_mva)
+        sol_origin = mp.runpf(mpc,verbose=False)
+        self.profiles = extract_profiles(energy_system)
+        self.start_time = self.profiles["start"]
+        print(f"3.0----Run in DSO: run power flow calculation, profiles: {len(self.profiles)}")
 
+        self.step_ls = {}
         self.dso = DSO()
         self.dso.flag_step = True
         self.dso.year = year
         self.dso.month = month
         self.dso.day = day_start
         self.dso.rate_val = 1
-        self.dso.line_index = line_index
-        self.dso.line_index_2 = line_index_2
+        self.dso.line_index = 2
+        self.dso.line_index_2 = 3
         
-        self.dso.sol_origin = energy_system
+        self.dso.sol_origin = sol_origin #energy_system
         self.dso.brp_location = BRP_location
-        # self.dso.sol_origin = self.esdl_to_matpower(energy_system,None)
         self.dso.flexibility_upward = pd.DataFrame({'id':[0,1,2,3,4],
                                                 'name':['PV_house_G1','PV_house_G2','PV_house_G3','PV_house_G4','PV_house_G5'],
                                                 'node':[12,42,145,146,147], #12,42,145,146,147
@@ -76,83 +92,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         for esdl_id in self.simulator_configuration.esdl_ids:
             LOGGER.info(f"Example of iterating over esdl ids: {esdl_id}")
 
-        # esdl_path = "src/model/input/case_file_2023_05_01_12_00.esdl"
-        # handler = EnergySystemHandler()
-        # handler.load_file(str(esdl_path))
-        # print('-------handler: ', handler)
-
-        # self.energy_system = handler.get_energy_system()
-        # print('-------self.energy_system: ', self.energy_system)
-
-    def esdl_to_matpower(self, energy_system, gencost_rows=None):
-        """
-        Reconstruct the MATPOWER case in memory.
-        """
-        buses = []
-        generators = []
-        branches = []
-        base_mva = 100
-
-        for obj in energy_system: #.eAllContents():
-
-            obj_id = getattr(obj, "id", "") or ""
-            description = (getattr(obj, "description", None) or "")
-
-            if not description: continue
-
-            if not obj_id.startswith((
-                "bus_",
-                "generator_",
-                "branch_",)): continue
-
-            data = json.loads(description)
-            row = data["matpower_row"]
-
-            if obj_id.startswith("bus_"):
-                order = int(obj_id.removeprefix("bus_"))
-                buses.append((order, row))
-
-            elif obj_id.startswith("generator_"):
-                order = int(
-                    obj_id.removeprefix("generator_"))
-                generators.append((order, row))
-
-            elif obj_id.startswith("branch_"):
-                order = int(
-                    obj_id.removeprefix("branch_"))
-                branches.append((order, row))
-
-        if not buses or not generators or not branches:
-            raise ValueError(
-                "ESDL has incomplete MATPOWER data")
-
-        # Stable original ordering
-        buses.sort(key=lambda x: x[0])
-        generators.sort(key=lambda x: x[0])
-        branches.sort(key=lambda x: x[0])
-
-        mpc = {
-            "version": "2",
-            "baseMVA": float(base_mva),
-
-            "bus": np.array(
-                [row for _, row in buses],
-                dtype=float,),
-
-            "gen": np.array(
-                [row for _, row in generators],
-                dtype=float,),
-
-            "branch": np.array(
-                [row for _, row in branches],
-                dtype=float,),}
-
-        if gencost_rows is not None:
-            mpc["gencost"] = np.array(
-                gencost_rows,
-                dtype=float,)
-
-        return mpc
+        LOGGER.info("DSO initialized from ESDL and initial power flow converged")
 
     def cal_new_vol(self,MOL_step,brp_rt_vol_1, brp_rt_vol_2, bsp_da_vol):
         '''
@@ -202,8 +142,8 @@ class Dsocalculationservice(DsocalculationserviceBase):
         buy_DA_bsp = get_vector_param_with_name(param_dict, "bsp_da_x_buy")[0]
         buy_DA_brp = get_vector_param_with_name(param_dict, "brp_da_x_buy")[0]
         
-        self.dso.x_up_ls_MW = get_vector_param_with_name(param_dict, "x_up_ls_mw")
-        self.dso.x_dn_ls_MW = get_vector_param_with_name(param_dict, "x_dn_ls_mw")
+        self.dso.x_up_ls_MW = get_vector_param_with_name(param_dict, "x_up_ls_mw")[0]
+        self.dso.x_dn_ls_MW = get_vector_param_with_name(param_dict, "x_dn_ls_mw")[0]
 
         select_date_start = pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} 00:00")
         select_date_end = pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} 23:45")
@@ -270,17 +210,32 @@ class Dsocalculationservice(DsocalculationserviceBase):
         else:
             df_MOL_down = dict_res_dso_validate['df_mol_down'].to_dict(orient='list')
 
+        if loading_near_rt_1[0]>=1 and loading_near_rt_2[0]>=1:
+            congestion_flag = True
+        else:
+            congestion_flag = False
+
+        if step == 0:
+            self.step_ls = [0]
+        else:
+            self.step_ls = list(range(0, step+1))
+
         ret_val = {
                 #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
                 #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
                 #    'new_node':[df_MOL_up['node'].extend(df_MOL_down['node'])],
                    'new_loading':new_loading,
-                   'loading_near_rt_1': loading_near_rt_1,
-                   'loading_near_rt_2': loading_near_rt_2,
+                   'loading_near_rt_1': loading_near_rt_1[0],
+                   'loading_near_rt_2': loading_near_rt_2[0],
                    'df_mol_up': json.dumps(df_MOL_up),
                    'df_mol_down':json.dumps(df_MOL_down),
                    'mol_update': json.dumps(new_MOL),
-                   'mol': json.dumps(mol)}
+                   'mol': json.dumps(mol),
+                   'congestion_flag': congestion_flag,
+                   'dso_step': self.step_ls}
+
+        print('------ret_val in dso validation:', step, ret_val)
+        self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, ret_val["new_loading"])
 
         return ret_val
     
@@ -310,11 +265,15 @@ class Dsocalculationservice(DsocalculationserviceBase):
         dict_mol_down_ = get_single_param_with_name(param_dict, "df_mol_down")
         new_MOL_ = get_single_param_with_name(param_dict, "mol_update")
 
+        if not step <= len(self.step_ls)-1:
+            raise RuntimeError(f"Single-price state not ready for step {step}")
+
         node = list(self.dso.flexibility_upward['node'])+list(self.dso.flexibility_downward['node'])
         mol = json.loads(mol_)
         dict_mol_up = json.loads(dict_mol_up_)
         dict_mol_down = json.loads(dict_mol_down_)
         new_MOL = json.loads(new_MOL_)
+        print('------new_MOL in dso power flow calculation:', step, new_MOL, node, type(new_MOL))
         
         new_MOL['node'] = node
 
@@ -332,6 +291,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         ret_val = {}
         ret_val["loading_no_coor"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
         ret_val["loading"] = dict_res_rt_ori['line_data']['loading'][0]
+        print('------ret_val in dso power flow calculation:', step, ret_val)
         return ret_val
 
     def power_flow_calculation_dual(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
@@ -343,6 +303,8 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.timestamp_list_15T = pd.date_range(start=select_date_start, end=select_date_end, freq='15min').tolist()
 
         step = time_step_number.current_time_step_number
+        if not step <= len(self.step_ls)-1:
+            raise RuntimeError(f"Single-price state not ready for step {step}")
 
         tm = self.dso.timestamp_list_15T[step]
         self.dso.step = step
@@ -376,9 +338,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
         # check congestion with original BRP RT volume (if don't update BRP RT volume with dual price)
         self.dso.MOL_step = mol
         self.dso.buy_DA = buy_DA
-        if loading_near_rt_1[0] >= 1 and loading_near_rt_2[0] < 1:
+        if loading_near_rt_1 >= 1 and loading_near_rt_2 < 1:
             df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_single ,buy_DA_bsp[step])
-        elif loading_near_rt_1[0] < 1 and loading_near_rt_2[0] >= 1:
+        elif loading_near_rt_1 < 1 and loading_near_rt_2 >= 1:
             df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_dual ,buy_DA)
         else:
             df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_dual ,buy_DA)
@@ -392,6 +354,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         ret_val = {}
         ret_val["loading_no_coor_dual"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
         ret_val["loading_dual"] = dict_res_rt_ori['line_data']['loading'][0]
+        print('------ret_val in dso power flow calculation dual:', step, ret_val)
         return ret_val
 
 if __name__ == "__main__":
@@ -400,7 +363,9 @@ if __name__ == "__main__":
     start_cpu = psutil.cpu_percent(interval=1)
 
     helics_simulation_executor = Dsocalculationservice()
+    LOGGER.info(f"1.0----Run in DSO: start_time: {start_time}")
     helics_simulation_executor.start_simulation()
+    LOGGER.info(f"2.0----Run in DSO: start simulation")
     helics_simulation_executor.stop_simulation()
 
     end_time = time.time()

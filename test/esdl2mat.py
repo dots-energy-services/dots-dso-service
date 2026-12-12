@@ -1,8 +1,8 @@
-import argparse
 import json
 import re
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from itertools import chain
+from os import PathLike
 import numpy as np
 
 
@@ -10,9 +10,25 @@ GEN_COLUMNS = 22
 BUS_COLUMNS = 13
 BRANCH_COLUMNS = 13
 
+def _esdl_objects(source):
+    """Return the root and an iterator over the root and its descendants."""
+    if isinstance(source, (str, bytes, PathLike)):
+        source = ET.parse(source).getroot()
+    if isinstance(source, ET.Element):
+        return source, source.iter()
+    return source, chain((source,), source.eAllContents())
+
+
+def _attribute(element, name, default=None):
+    if isinstance(element, ET.Element):
+        return element.get(name, default)
+    value = getattr(element, name, None)
+    return default if value is None else value
+
+
 def read_metadata(element):
     """Read custom MATPOWER metadata from ESDL description."""
-    raw = element.get("description", "")
+    raw = _attribute(element, "description", "")
     if not raw: return None
 
     try: data = json.loads(raw)
@@ -24,14 +40,12 @@ def read_metadata(element):
     return data
 
 
-def esdl2mat(esdl_file, base_mva=None):
+def esdl2mat(root, base_mva=None):
     """
-    Extract original numerical MATPOWER rows from
-    ESDL assets.
-    Return a matpower case
+    Build a MATPOWER case from an EnergySystem, XML root, or ESDL path.
     """
 
-    root = ET.parse(esdl_file).getroot()
+    root, elements = _esdl_objects(root)
 
     # Read optional system-level metadata
     system_info = read_metadata(root) or {}
@@ -55,9 +69,7 @@ def esdl2mat(esdl_file, base_mva=None):
         "branch": BRANCH_COLUMNS,}
 
     # Read every ESDL object carrying MATPOWER metadata
-    i = 0
-    for element in root.iter():  
-        i +=1 
+    for element in elements:
         data = read_metadata(element)
         if data is None:
             continue
@@ -66,7 +78,7 @@ def esdl2mat(esdl_file, base_mva=None):
         if kind not in matrices:
             continue
 
-        element_id = element.get("id", "unknown")
+        element_id = _attribute(element, "id", "unknown")
 
         if "matpower_row" not in data:
             raise ValueError(
@@ -76,9 +88,9 @@ def esdl2mat(esdl_file, base_mva=None):
             raise ValueError(
                 f"Missing row_index on {element_id}")
 
-        if (kind == 'branch') | (kind == 'gen'):
-            data["matpower_row"].pop('id')
-        row = data["matpower_row"]
+        row = dict(data["matpower_row"])
+        if kind in {"branch", "gen"}:
+            row.pop("id", None)
 
         if len(row) != expected_columns[kind]:
             raise ValueError(
@@ -102,7 +114,6 @@ def esdl2mat(esdl_file, base_mva=None):
             raise ValueError(f"Duplicate row_index in {kind}")
 
         entries.sort(key=lambda item: item[0])
-        
         result[kind] = np.asarray(
             [list(row.values()) for _, row in entries],
             dtype=float,)

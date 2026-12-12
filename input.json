@@ -1,6 +1,6 @@
 {
     "name": "DSOCalculationService",
-    "esdl_type" : "EnergySystem",
+    "esdl_type" : "Instance",
     "description" : "DSO Calculation Power flow and Optimal power flow",
     "relevant_links" : [
         {
@@ -22,57 +22,43 @@
             "offset_in_seconds" : 0,
             "inputs" : [
                 {
-                    "name" : "volume",
-                    "esdl_type": "EConnection",
-                    "data_type" : "VECTOR",
-                    "description" : "Accepted volume from TSO MOL",
-                    "unit" : "MW"
-                },
-                {
-                    "name" : "price",
-                    "esdl_type": "EConnection",
-                    "data_type" : "VECTOR",
-                    "description" : "Price from TSO MOL",
-                    "unit" : "EUR/MWh"
-                },
-                {
-                    "name" : "node",
-                    "esdl_type": "EConnection",
-                    "data_type" : "VECTOR",
-                    "description" : "Node output",
-                    "unit" : "W"
+                    "name" : "mol",
+                    "esdl_type": "EnergySystem",
+                    "data_type" : "STRING",
+                    "description" : "TSO MOL",
+                    "unit" : ""
                 },
                 {
                     "name" : "buy_nrt_brp",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Buy volume in near real-time from BRP",
-                    "unit" : "MW"
+                    "unit" : "kWh"
                 },
                 {
                     "name" : "bsp_da_x_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "ElectricityCommodity",
                     "data_type" : "VECTOR",
                     "description" : "Buy volume in day-ahead from BSP",
-                    "unit" : "MW"
+                    "unit" : "kWh"
                 },
                 {
                     "name" : "brp_da_x_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "VECTOR",
                     "description" : "Buy volume in day-ahead from BRP",
-                    "unit" : "MW"
+                    "unit" : "kWh"
                 },
                 {
                     "name" : "x_up_ls_mw",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "EnergySystem",
                     "data_type" : "VECTOR",
                     "description" : "Upward flexibility limit shared by TSO (available upward flexibility from BSP)",
                     "unit" : "MW"
                 },
                 {
                     "name" : "x_dn_ls_mw",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "EnergySystem",
                     "data_type" : "VECTOR",
                     "description" : "Downward flexibility limit shared by TSO (available downward flexibility from BSP)",
                     "unit" : "MW"
@@ -80,27 +66,9 @@
             ],
             "outputs" : [
                 {
-                    "name" : "new_volume",
-                    "data_type" : "VECTOR",
-                    "description" : "Send back validated volume to TSO",
-                    "unit" : "MW"
-                },
-                {
                     "name" : "new_loading",
                     "data_type" : "VECTOR",
                     "description" : "Send back loading to TSO for check",
-                    "unit" : ""
-                },
-                {
-                    "name" : "new_price",
-                    "data_type" : "VECTOR",
-                    "description" : "Send back price to TSO for check",
-                    "unit" : "EUR/MWh"
-                },
-                {
-                    "name" : "new_node",
-                    "data_type" : "VECTOR",
-                    "description" : "Send back node output to TSO for check",
                     "unit" : ""
                 },
                 {
@@ -113,7 +81,7 @@
                     "name" : "df_mol_down",
                     "data_type" : "STRING",
                     "description" : "Send back downward flexibility limit for later check congestion",
-                    "unit" : "MW"
+                    "unit" : ""
                 },
                 {
                     "name" : "mol_update",
@@ -138,6 +106,18 @@
                     "data_type" : "DOUBLE",
                     "description" : "Loading in near rt in zone 2",
                     "unit" : ""
+                },
+                {
+                    "name" : "congestion_flag",
+                    "data_type" : "BOOLEAN",
+                    "description" : "Flag indicating congestion in the network",
+                    "unit" : ""
+                },
+                {
+                    "name" : "dso_step",
+                    "data_type" : "VECTOR",
+                    "description" : "The current step in the DSO process",
+                    "unit" : ""
                 }
             ]
         },
@@ -145,53 +125,53 @@
             "name": "power flow calculation",
             "description" : "DSO check congestion situation in their network",
             "time_period_in_seconds" : 900,
-            "offset_in_seconds" : 100,
+            "offset_in_seconds" : 300,
             "inputs" : [
                 {
                     "name" : "bsp_da_x_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "ElectricityCommodity",
                     "data_type" : "VECTOR",
                     "description" : "Volume buy in day-ahead of BSP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "brp_da_x_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "VECTOR",
                     "description" : "Volume buy in day-ahead of BRP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "rt_single_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Volume buy in real-time of BRP and BSP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "mol",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "EnergySystem",
                     "data_type" : "STRING",
                     "description" : "Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_up",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Upward flexibility needed to solve congestion after validation ",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_down",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Downward flexibility needed to solve congestion after validation",
                     "unit" : ""
                 },
                 {
                     "name" : "mol_update",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Updated MOL from DSO validation for later check congestion",
                     "unit" : ""
@@ -217,75 +197,75 @@
             "name": "power flow calculation dual",
             "description" : "DSO check congestion situation in their network with volume BRP under dual price",
             "time_period_in_seconds" : 900,
-            "offset_in_seconds" : 100,
+            "offset_in_seconds" : 600,
             "inputs" : [
                 {
                     "name" : "bsp_da_x_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "ElectricityCommodity",
                     "data_type" : "VECTOR",
                     "description" : "Volume buy in day-ahead of BSP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "brp_da_x_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "VECTOR",
                     "description" : "Volume buy in day-ahead of BRP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "rt_single_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Volume buy in real-time of BRP under single pricing",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "rt_dual_buy",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Volume buy in real-time of BRP under dual pricing",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "mol",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_up",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Upward flexibility needed to solve congestion after validation ",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_down",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Downward flexibility needed to solve congestion after validation",
                     "unit" : ""
                 },
                 {
                     "name" : "mol_update",
-                    "esdl_type": "EConnection",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Updated MOL for later check congestion",
                     "unit" : ""
                 },
                 {
                     "name" : "loading_near_rt_1",
-                    "esdl_type": "EConnection",
-                    "data_type" : "VECTOR",
+                    "esdl_type": "Instance",
+                    "data_type" : "DOUBLE",
                     "description" : "Loading near real-time 1",
                     "unit" : ""
                 },
                 {
                     "name" : "loading_near_rt_2",
-                    "esdl_type": "EConnection",
-                    "data_type" : "VECTOR",
+                    "esdl_type": "Instance",
+                    "data_type" : "DOUBLE",
                     "description" : "Loading near real-time 2",
                     "unit" : ""
                 }
