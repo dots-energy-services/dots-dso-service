@@ -1,6 +1,6 @@
 {
     "name": "DSOCalculationService",
-    "esdl_type" : "ElectricityNetwork",
+    "esdl_type" : "Instance",
     "description" : "DSO Calculation Power flow and Optimal power flow",
     "relevant_links" : [
         {
@@ -157,21 +157,21 @@
                 },
                 {
                     "name" : "df_mol_up",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Upward flexibility needed to solve congestion after validation ",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_down",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Downward flexibility needed to solve congestion after validation",
                     "unit" : ""
                 },
                 {
                     "name" : "mol_update",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Updated MOL from DSO validation for later check congestion",
                     "unit" : ""
@@ -229,42 +229,42 @@
                 },
                 {
                     "name" : "mol",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_up",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Upward flexibility needed to solve congestion after validation ",
                     "unit" : ""
                 },
                 {
                     "name" : "df_mol_down",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Downward flexibility needed to solve congestion after validation",
                     "unit" : ""
                 },
                 {
                     "name" : "mol_update",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "STRING",
                     "description" : "Updated MOL for later check congestion",
                     "unit" : ""
                 },
                 {
                     "name" : "loading_near_rt_1",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "DOUBLE",
                     "description" : "Loading near real-time 1",
                     "unit" : ""
                 },
                 {
                     "name" : "loading_near_rt_2",
-                    "esdl_type": "ElectricityNetwork",
+                    "esdl_type": "Instance",
                     "data_type" : "DOUBLE",
                     "description" : "Loading near real-time 2",
                     "unit" : ""

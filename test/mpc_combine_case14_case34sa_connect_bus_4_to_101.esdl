@@ -50,12 +50,12 @@
         <port xsi:type="esdl:OutPort" id="bus_6_load_out" connectedTo="load_6_in"/>
         <port xsi:type="esdl:InPort" id="bus_6_generator_3_in" connectedTo="generator_3_out"/>
       </asset>
-      <asset xsi:type="esdl:ElectricityNetwork" id="bus_7" description="{&quot;matpower_type&quot;: &quot;bus&quot;, &quot;row_index&quot;: 7, &quot;matpower_row&quot;: {&quot;id&quot;: 7, &quot;type&quot;: 1, &quot;Pd&quot;: 0.0, &quot;Qd&quot;: 0.0, &quot;Gs&quot;: 0.0, &quot;Bs&quot;: 0.0, &quot;area&quot;: 1.0, &quot;Vm&quot;: 1.062, &quot;Va&quot;: -13.37, &quot;baseKV&quot;: 14.0, &quot;zone&quot;: 1.0, &quot;Vmax&quot;: 1.06, &quot;Vmin&quot;: 0.94}}" name="Bus 7">
+      <asset xsi:type="esdl:Bus" id="bus_7" description="{&quot;matpower_type&quot;: &quot;bus&quot;, &quot;row_index&quot;: 7, &quot;matpower_row&quot;: {&quot;id&quot;: 7, &quot;type&quot;: 1, &quot;Pd&quot;: 0.0, &quot;Qd&quot;: 0.0, &quot;Gs&quot;: 0.0, &quot;Bs&quot;: 0.0, &quot;area&quot;: 1.0, &quot;Vm&quot;: 1.062, &quot;Va&quot;: -13.37, &quot;baseKV&quot;: 14.0, &quot;zone&quot;: 1.0, &quot;Vmax&quot;: 1.06, &quot;Vmin&quot;: 0.94}}" name="Bus 7">
         <port xsi:type="esdl:InPort" id="bus_7_from_branch_8" connectedTo="branch_8_out"/>
         <port xsi:type="esdl:OutPort" id="bus_7_to_branch_14" connectedTo="branch_14_in"/>
         <port xsi:type="esdl:OutPort" id="bus_7_to_branch_15" connectedTo="branch_15_in"/>
       </asset>
-      <asset xsi:type="esdl:ElectricityNetwork" id="bus_8" description="{&quot;matpower_type&quot;: &quot;bus&quot;, &quot;row_index&quot;: 8, &quot;matpower_row&quot;: {&quot;id&quot;: 8, &quot;type&quot;: 2, &quot;Pd&quot;: 0.0, &quot;Qd&quot;: 0.0, &quot;Gs&quot;: 0.0, &quot;Bs&quot;: 0.0, &quot;area&quot;: 1.0, &quot;Vm&quot;: 1.09, &quot;Va&quot;: -13.36, &quot;baseKV&quot;: 12.0, &quot;zone&quot;: 1.0, &quot;Vmax&quot;: 1.06, &quot;Vmin&quot;: 0.94}}" name="Bus 8">
+      <asset xsi:type="esdl:Bus" id="bus_8" description="{&quot;matpower_type&quot;: &quot;bus&quot;, &quot;row_index&quot;: 8, &quot;matpower_row&quot;: {&quot;id&quot;: 8, &quot;type&quot;: 2, &quot;Pd&quot;: 0.0, &quot;Qd&quot;: 0.0, &quot;Gs&quot;: 0.0, &quot;Bs&quot;: 0.0, &quot;area&quot;: 1.0, &quot;Vm&quot;: 1.09, &quot;Va&quot;: -13.36, &quot;baseKV&quot;: 12.0, &quot;zone&quot;: 1.0, &quot;Vmax&quot;: 1.06, &quot;Vmin&quot;: 0.94}}" name="Bus 8">
         <port xsi:type="esdl:InPort" id="bus_8_from_branch_14" connectedTo="branch_14_out"/>
         <port xsi:type="esdl:InPort" id="bus_8_generator_4_in" connectedTo="generator_4_out"/>
       </asset>
