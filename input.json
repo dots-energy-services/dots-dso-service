@@ -125,7 +125,7 @@
             "name": "power flow calculation",
             "description" : "DSO check congestion situation in their network",
             "time_period_in_seconds" : 900,
-            "offset_in_seconds" : 1,
+            "offset_in_seconds" : 300,
             "inputs" : [
                 {
                     "name" : "bsp_da_x_buy",
@@ -197,7 +197,7 @@
             "name": "power flow calculation dual",
             "description" : "DSO check congestion situation in their network with volume BRP under dual price",
             "time_period_in_seconds" : 900,
-            "offset_in_seconds" : 1,
+            "offset_in_seconds" : 600,
             "inputs" : [
                 {
                     "name" : "bsp_da_x_buy",

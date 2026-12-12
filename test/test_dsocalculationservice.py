@@ -156,7 +156,7 @@ class Test(unittest.TestCase):
             
                 
             write_point.assert_called_with(
-                    TEST_ID, "new_loading", datetime(2024, 1, 1), float(ret_val["new_loading"]))
+                    TEST_ID, "new_loading", datetime(2024, 1, 1), [ret_val["new_loading"][0]])
         self.assertEqual(write_point.call_count, 3)
 
 if __name__ == '__main__':

@@ -63,6 +63,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.start_time = self.profiles["start"]
         print(f"3.0----Run in DSO: run power flow calculation, profiles: {len(self.profiles)}")
 
+        self.step_ls = {}
         self.dso = DSO()
         self.dso.flag_step = True
         self.dso.year = year
@@ -141,8 +142,8 @@ class Dsocalculationservice(DsocalculationserviceBase):
         buy_DA_bsp = get_vector_param_with_name(param_dict, "bsp_da_x_buy")[0]
         buy_DA_brp = get_vector_param_with_name(param_dict, "brp_da_x_buy")[0]
         
-        self.dso.x_up_ls_MW = get_vector_param_with_name(param_dict, "x_up_ls_mw")
-        self.dso.x_dn_ls_MW = get_vector_param_with_name(param_dict, "x_dn_ls_mw")
+        self.dso.x_up_ls_MW = get_vector_param_with_name(param_dict, "x_up_ls_mw")[0]
+        self.dso.x_dn_ls_MW = get_vector_param_with_name(param_dict, "x_dn_ls_mw")[0]
 
         select_date_start = pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} 00:00")
         select_date_end = pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} 23:45")
@@ -215,15 +216,15 @@ class Dsocalculationservice(DsocalculationserviceBase):
             congestion_flag = False
 
         if step == 0:
-            step_ls = [0]
+            self.step_ls = [0]
         else:
-            step_ls = list(range(0, step+1))
+            self.step_ls = list(range(0, step+1))
 
         ret_val = {
                 #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
                 #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
                 #    'new_node':[df_MOL_up['node'].extend(df_MOL_down['node'])],
-                   'new_loading':new_loading[0],
+                   'new_loading':new_loading,
                    'loading_near_rt_1': loading_near_rt_1[0],
                    'loading_near_rt_2': loading_near_rt_2[0],
                    'df_mol_up': json.dumps(df_MOL_up),
@@ -231,7 +232,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'mol_update': json.dumps(new_MOL),
                    'mol': json.dumps(mol),
                    'congestion_flag': congestion_flag,
-                   'dso_step': step_ls}
+                   'dso_step': self.step_ls}
 
         print('------ret_val in dso validation:', step, ret_val)
         self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, ret_val["new_loading"])
@@ -263,6 +264,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
         dict_mol_up_ = get_single_param_with_name(param_dict, "df_mol_up")
         dict_mol_down_ = get_single_param_with_name(param_dict, "df_mol_down")
         new_MOL_ = get_single_param_with_name(param_dict, "mol_update")
+
+        if not step <= len(self.step_ls)-1:
+            raise RuntimeError(f"Single-price state not ready for step {step}")
 
         node = list(self.dso.flexibility_upward['node'])+list(self.dso.flexibility_downward['node'])
         mol = json.loads(mol_)
@@ -299,6 +303,8 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.timestamp_list_15T = pd.date_range(start=select_date_start, end=select_date_end, freq='15min').tolist()
 
         step = time_step_number.current_time_step_number
+        if not step <= len(self.step_ls)-1:
+            raise RuntimeError(f"Single-price state not ready for step {step}")
 
         tm = self.dso.timestamp_list_15T[step]
         self.dso.step = step

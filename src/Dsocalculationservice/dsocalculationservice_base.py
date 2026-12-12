@@ -151,7 +151,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         ]
         power_flow_calculation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
-            offset=1, 
+            offset=300, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 
@@ -221,7 +221,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         ]
         power_flow_calculation_dual_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
-            offset=1, 
+            offset=600, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 
