@@ -13,9 +13,9 @@ test
 |Name            |esdl_type            |data_type            |unit            |description            |
 |----------------|---------------------|---------------------|----------------|-----------------------|
 |mol|EnergySystem|STRING||TSO MOL|
-|buy_nrt_brp|ElectricityDemand|DOUBLE|kWh|Buy volume in near real-time from BRP|
+|buy_nrt_brp|Area|DOUBLE|kWh|Buy volume in near real-time from BRP|
 |bsp_da_x_buy|ElectricityCommodity|VECTOR|kWh|Buy volume in day-ahead from BSP|
-|brp_da_x_buy|ElectricityDemand|VECTOR|kWh|Buy volume in day-ahead from BRP|
+|brp_da_x_buy|Area|VECTOR|kWh|Buy volume in day-ahead from BRP|
 |x_up_ls_mw|EnergySystem|VECTOR|MW|Upward flexibility limit shared by TSO (available upward flexibility from BSP)|
 |x_dn_ls_mw|EnergySystem|VECTOR|MW|Downward flexibility limit shared by TSO (available downward flexibility from BSP)|
 #### Output values
@@ -37,8 +37,8 @@ DSO check congestion situation in their network
 |Name            |esdl_type            |data_type            |unit            |description            |
 |----------------|---------------------|---------------------|----------------|-----------------------|
 |bsp_da_x_buy|ElectricityCommodity|VECTOR|kWh|Volume buy in day-ahead of BSP|
-|brp_da_x_buy|ElectricityDemand|VECTOR|kWh|Volume buy in day-ahead of BRP|
-|rt_single_buy|ElectricityDemand|DOUBLE|kWh|Volume buy in real-time of BRP and BSP|
+|brp_da_x_buy|Area|VECTOR|kWh|Volume buy in day-ahead of BRP|
+|rt_single_buy|Area|DOUBLE|kWh|Volume buy in real-time of BRP and BSP|
 |mol|EnergySystem|STRING||Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)|
 |df_mol_up|Instance|STRING||Upward flexibility needed to solve congestion after validation |
 |df_mol_down|Instance|STRING||Downward flexibility needed to solve congestion after validation|
@@ -55,9 +55,9 @@ DSO check congestion situation in their network with volume BRP under dual price
 |Name            |esdl_type            |data_type            |unit            |description            |
 |----------------|---------------------|---------------------|----------------|-----------------------|
 |bsp_da_x_buy|ElectricityCommodity|VECTOR|kWh|Volume buy in day-ahead of BSP|
-|brp_da_x_buy|ElectricityDemand|VECTOR|kWh|Volume buy in day-ahead of BRP|
-|rt_single_buy|ElectricityDemand|DOUBLE|kWh|Volume buy in real-time of BRP under single pricing|
-|rt_dual_buy|ElectricityDemand|DOUBLE|kWh|Volume buy in real-time of BRP under dual pricing|
+|brp_da_x_buy|Area|VECTOR|kWh|Volume buy in day-ahead of BRP|
+|rt_single_buy|Area|DOUBLE|kWh|Volume buy in real-time of BRP under single pricing|
+|rt_dual_buy|Area|DOUBLE|kWh|Volume buy in real-time of BRP under dual pricing|
 |mol|Instance|STRING||Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)|
 |df_mol_up|Instance|STRING||Upward flexibility needed to solve congestion after validation |
 |df_mol_down|Instance|STRING||Downward flexibility needed to solve congestion after validation|

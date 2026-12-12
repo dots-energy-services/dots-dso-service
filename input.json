@@ -30,7 +30,7 @@
                 },
                 {
                     "name" : "buy_nrt_brp",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Buy volume in near real-time from BRP",
                     "unit" : "kWh"
@@ -44,7 +44,7 @@
                 },
                 {
                     "name" : "brp_da_x_buy",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "VECTOR",
                     "description" : "Buy volume in day-ahead from BRP",
                     "unit" : "kWh"
@@ -136,14 +136,14 @@
                 },
                 {
                     "name" : "brp_da_x_buy",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "VECTOR",
                     "description" : "Volume buy in day-ahead of BRP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "rt_single_buy",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Volume buy in real-time of BRP and BSP",
                     "unit" : "kWh"
@@ -208,21 +208,21 @@
                 },
                 {
                     "name" : "brp_da_x_buy",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "VECTOR",
                     "description" : "Volume buy in day-ahead of BRP",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "rt_single_buy",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Volume buy in real-time of BRP under single pricing",
                     "unit" : "kWh"
                 },
                 {
                     "name" : "rt_dual_buy",
-                    "esdl_type": "ElectricityDemand",
+                    "esdl_type": "Area",
                     "data_type" : "DOUBLE",
                     "description" : "Volume buy in real-time of BRP under dual pricing",
                     "unit" : "kWh"
