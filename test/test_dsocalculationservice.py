@@ -108,29 +108,6 @@ class Test(unittest.TestCase):
 
                 # Power flow calculation with the new MOL and df_mol_up, df_mol_down
                 flex_params_pf = {
-                       'rt_single_buy': 150,
-                        'bsp_da_x_buy': [50,0, 0, 10, 20,40,0, 10],
-                        'brp_da_x_buy': [200 ,10, 0, 30, 60,20, 30],
-                       'df_mol_up': df_mol_up,
-                       'df_mol_down': df_mol_down,
-                       'mol_update': mol_update,
-                       'mol': mol
-                       }
-
-                service.profiles = self.profiles
-                service.start_time = self.start_time
-                time_step_info = TimeStepInformation(i,1)
-                ret_val_single = service.power_flow_calculation(flex_params_pf, 
-                                                        datetime(2024,1,1),
-                                                        time_step_info, 
-                                                        TEST_ID, 
-                                                        self.energy_system)
-                loading_no_coor = ret_val_single["loading_no_coor"]
-                loading = ret_val_single["loading"]
-                print('----Loading without coordination: ',i, loading_no_coor)
-                print('----Loading with coordination: ',i, loading)
-
-                flex_params_dual = {
                         'rt_single_buy': 150,
                         'rt_dual_buy': 50,
                         'loading_near_rt_1': loading_nrt_1, # or get from the validation service
@@ -143,18 +120,21 @@ class Test(unittest.TestCase):
                         'mol': mol
                         }
 
+                service.profiles = self.profiles
+                service.start_time = self.start_time
                 time_step_info = TimeStepInformation(i,1)
-                ret_val_dual = service.power_flow_calculation_dual(flex_params_dual, 
+                ret_val_rt = service.power_flow_calculation(flex_params_pf, 
                                                         datetime(2024,1,1),
                                                         time_step_info, 
                                                         TEST_ID, 
                                                         self.energy_system)
-                loading_no_coor = ret_val_dual["loading_no_coor_dual"]
-                loading = ret_val_dual["loading_dual"]
-                print('----Loading without coordination DUAL: ',i, loading_no_coor)
-                print('----Loading with coordination DUAL: ',i, loading)
-            
-                
+                loading_no_coor = ret_val_rt["loading_no_coor"]
+                loading = ret_val_rt["loading"]
+                print('----Loading without coordination: ',i, loading_no_coor)
+                print('----Loading with coordination: ',i, loading)
+                print('----Loading without coordination DUAL: ',i, ret_val_rt["loading_no_coor_dual"])
+                print('----Loading with coordination DUAL: ',i, ret_val_rt["loading_dual"])
+
             write_point.assert_called_with(
                     TEST_ID, "new_loading", datetime(2024, 1, 1), [ret_val["new_loading"][0]])
         self.assertEqual(write_point.call_count, 3)

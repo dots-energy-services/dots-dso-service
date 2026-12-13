@@ -119,64 +119,6 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
                                     input_name="rt_single_buy", 
                                     input_unit="kWh", 
                                     input_type=h.HelicsDataType.DOUBLE),
-            SubscriptionDescription(esdl_type="EnergySystem", 
-                                    input_name="mol", 
-                                    input_unit="", 
-                                    input_type=h.HelicsDataType.STRING),
-            SubscriptionDescription(esdl_type="Instance", 
-                                    input_name="df_mol_up", 
-                                    input_unit="", 
-                                    input_type=h.HelicsDataType.STRING),
-            SubscriptionDescription(esdl_type="Instance", 
-                                    input_name="df_mol_down", 
-                                    input_unit="", 
-                                    input_type=h.HelicsDataType.STRING),
-            SubscriptionDescription(esdl_type="Instance", 
-                                    input_name="mol_update", 
-                                    input_unit="", 
-                                    input_type=h.HelicsDataType.STRING),
-        ]
-        power_flow_calculation_outputs = [
-        
-            PublicationDescription(global_flag=True, 
-                                    esdl_type="Instance",
-                                    output_name="loading_no_coor",
-                                    output_unit="", 
-                                    data_type=h.HelicsDataType.DOUBLE),
-            PublicationDescription(global_flag=True, 
-                                    esdl_type="Instance",
-                                    output_name="loading",
-                                    output_unit="", 
-                                    data_type=h.HelicsDataType.DOUBLE),
-        ]
-        power_flow_calculation_information = HelicsCalculationInformation(
-            time_period_in_seconds=900,
-            offset=5, 
-            uninterruptible=False, 
-            wait_for_current_time_update=False, 
-            terminate_on_error=True, 
-            calculation_name="power_flow_calculation", 
-            inputs=power_flow_calculation_inputs, 
-            outputs=power_flow_calculation_outputs, 
-            calculation_function=self.power_flow_calculation
-        )
-        self.add_calculation(power_flow_calculation_information)
-        # Calculation: power_flow_calculation_dual
-        self.power_flow_calculation_dual_period_seconds = 900
-        power_flow_calculation_dual_inputs = [
-        
-            SubscriptionDescription(esdl_type="ElectricityCommodity", 
-                                    input_name="bsp_da_x_buy", 
-                                    input_unit="kWh", 
-                                    input_type=h.HelicsDataType.VECTOR),
-            SubscriptionDescription(esdl_type="Area", 
-                                    input_name="brp_da_x_buy", 
-                                    input_unit="kWh", 
-                                    input_type=h.HelicsDataType.VECTOR),
-            SubscriptionDescription(esdl_type="Area", 
-                                    input_name="rt_single_buy", 
-                                    input_unit="kWh", 
-                                    input_type=h.HelicsDataType.DOUBLE),
             SubscriptionDescription(esdl_type="Area", 
                                     input_name="rt_dual_buy", 
                                     input_unit="kWh", 
@@ -206,8 +148,18 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
                                     input_unit="", 
                                     input_type=h.HelicsDataType.DOUBLE),
         ]
-        power_flow_calculation_dual_outputs = [
+        power_flow_calculation_outputs = [
         
+            PublicationDescription(global_flag=True, 
+                                    esdl_type="Instance",
+                                    output_name="loading_no_coor",
+                                    output_unit="", 
+                                    data_type=h.HelicsDataType.DOUBLE),
+            PublicationDescription(global_flag=True, 
+                                    esdl_type="Instance",
+                                    output_name="loading",
+                                    output_unit="", 
+                                    data_type=h.HelicsDataType.DOUBLE),
             PublicationDescription(global_flag=True, 
                                     esdl_type="Instance",
                                     output_name="loading_no_coor_dual",
@@ -219,18 +171,18 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
                                     output_unit="", 
                                     data_type=h.HelicsDataType.DOUBLE),
         ]
-        power_flow_calculation_dual_information = HelicsCalculationInformation(
+        power_flow_calculation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
             offset=20, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 
-            calculation_name="power_flow_calculation_dual", 
-            inputs=power_flow_calculation_dual_inputs, 
-            outputs=power_flow_calculation_dual_outputs, 
-            calculation_function=self.power_flow_calculation_dual
+            calculation_name="power_flow_calculation", 
+            inputs=power_flow_calculation_inputs, 
+            outputs=power_flow_calculation_outputs, 
+            calculation_function=self.power_flow_calculation
         )
-        self.add_calculation(power_flow_calculation_dual_information)
+        self.add_calculation(power_flow_calculation_information)
 
     def init_calculation_service(self, energy_system: EnergySystem):
         all_esdl_objs = EsdlHelperFunctions.get_all_esdl_objects_from_type(energy_system.eAllContents(), Instance)
@@ -243,8 +195,5 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         pass
     
     def power_flow_calculation(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
-        pass
-    
-    def power_flow_calculation_dual(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
         pass
     

@@ -32,25 +32,7 @@ test
 |dso_step|VECTOR||The current step in the DSO process|
 ### power flow calculation 
 
-DSO check congestion situation in their network
-#### Input parameters
-|Name            |esdl_type            |data_type            |unit            |description            |
-|----------------|---------------------|---------------------|----------------|-----------------------|
-|bsp_da_x_buy|ElectricityCommodity|VECTOR|kWh|Volume buy in day-ahead of BSP|
-|brp_da_x_buy|Area|VECTOR|kWh|Volume buy in day-ahead of BRP|
-|rt_single_buy|Area|DOUBLE|kWh|Volume buy in real-time of BRP and BSP|
-|mol|EnergySystem|STRING||Original MOL from TSO (if this work, then the DSO validation can use MOL directly without need volume, price and node)|
-|df_mol_up|Instance|STRING||Upward flexibility needed to solve congestion after validation |
-|df_mol_down|Instance|STRING||Downward flexibility needed to solve congestion after validation|
-|mol_update|Instance|STRING||Updated MOL from DSO validation for later check congestion|
-#### Output values
-|Name             |data_type             |unit             |description             |
-|-----------------|----------------------|-----------------|------------------------|
-|loading_no_coor|DOUBLE||DSO check congestion situation in their network with original TSO MOL and BRP data|
-|loading|DOUBLE||DSO check congestion situation in their network with new MOL and BRP data|
-### power flow calculation dual 
-
-DSO check congestion situation in their network with volume BRP under dual price
+DSO check congestion situation in their network with volume BRP under both single and dual price
 #### Input parameters
 |Name            |esdl_type            |data_type            |unit            |description            |
 |----------------|---------------------|---------------------|----------------|-----------------------|
@@ -67,6 +49,8 @@ DSO check congestion situation in their network with volume BRP under dual price
 #### Output values
 |Name             |data_type             |unit             |description             |
 |-----------------|----------------------|-----------------|------------------------|
+|loading_no_coor|DOUBLE||DSO check congestion situation in their network with original TSO MOL and BRP data|
+|loading|DOUBLE||DSO check congestion situation in their network with new MOL and BRP data|
 |loading_no_coor_dual|DOUBLE||DSO check congestion situation in their network with original TSO MOL and BRP data|
 |loading_dual|DOUBLE||DSO check congestion situation in their network with new MOL and BRP data|
 

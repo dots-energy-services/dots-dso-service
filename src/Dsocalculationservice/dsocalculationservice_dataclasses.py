@@ -17,9 +17,6 @@ class DsoValidationOutput:
 class PowerFlowCalculationOutput:
     loading_no_coor : float | None = None
     loading : float | None = None
-
-@dataclass
-class PowerFlowCalculationDualOutput:
     loading_no_coor_dual : float | None = None
     loading_dual : float | None = None
 
