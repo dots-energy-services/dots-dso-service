@@ -235,7 +235,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'dso_step': self.step_ls}
 
         print('------ret_val in dso validation:', step, ret_val)
-        # self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, ret_val["new_loading"])
+        self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(ret_val["new_loading"][0]))
 
         return ret_val
     
