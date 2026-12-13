@@ -136,7 +136,7 @@ class Test(unittest.TestCase):
                 print('----Loading with coordination DUAL: ',i, ret_val_rt["loading_dual"])
 
             write_point.assert_called_with(
-                    TEST_ID, "new_loading", datetime(2024, 1, 1), [ret_val["new_loading"][0]])
+                    TEST_ID, "new_loading", datetime(2024, 1, 1), ret_val["new_loading"][0])
         self.assertEqual(write_point.call_count, 3)
 
 if __name__ == '__main__':
