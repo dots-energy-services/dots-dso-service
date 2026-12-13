@@ -93,7 +93,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         ]
         dso_validation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
-            offset=2, 
+            offset=0, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 
@@ -173,7 +173,7 @@ class DsocalculationserviceBase(HelicsSimulationExecutor):
         ]
         power_flow_calculation_information = HelicsCalculationInformation(
             time_period_in_seconds=900,
-            offset=20, 
+            offset=0, 
             uninterruptible=False, 
             wait_for_current_time_update=False, 
             terminate_on_error=True, 

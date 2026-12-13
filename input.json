@@ -19,7 +19,7 @@
             "name": "dso validation",
             "description" : "test",
             "time_period_in_seconds" : 900,
-            "offset_in_seconds" : 2,
+            "offset_in_seconds" : 0,
             "inputs" : [
                 {
                     "name" : "mol",
@@ -125,7 +125,7 @@
             "name": "power flow calculation",
             "description" : "DSO check congestion situation in their network with volume BRP under both single and dual price",
             "time_period_in_seconds" : 900,
-            "offset_in_seconds" : 20,
+            "offset_in_seconds" : 0,
             "inputs" : [
                 {
                     "name" : "bsp_da_x_buy",
