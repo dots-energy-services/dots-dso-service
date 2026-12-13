@@ -284,6 +284,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
         df_vol = self.cal_new_vol(mol, buy_RT_ori, buy_RT_ori ,buy_DA_bsp[step])
         self.dso.vol_df = df_vol
 
+        print('-----------df_vol:', df_vol)
+        print('-----------dso sol origin: ', self.dso.sol_origin.bus)
+
         df_mol_up = pd.DataFrame(dict_mol_up)
         df_mol_down = pd.DataFrame(dict_mol_down)
         dict_res_rt_ori = self.dso.dso_check_loading(new_MOL, df_mol_up, df_mol_down) 
@@ -303,8 +306,6 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.timestamp_list_15T = pd.date_range(start=select_date_start, end=select_date_end, freq='15min').tolist()
 
         step = time_step_number.current_time_step_number
-        if not step <= len(self.step_ls)-1:
-            raise RuntimeError(f"Single-price state not ready for step {step}")
 
         tm = self.dso.timestamp_list_15T[step]
         self.dso.step = step
@@ -312,14 +313,12 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.rate_val = 1
         # self.dso.sol_origin = energy_system
 
-        mol_ = get_single_param_with_name(param_dict, "mol_update")
+        mol_ = get_single_param_with_name(param_dict, "mol")
         buy_RT_dual = get_single_param_with_name(param_dict, "rt_dual_buy") # buy_near_RT
         buy_RT_single = get_single_param_with_name(param_dict, "rt_single_buy")
         buy_DA_bsp = get_vector_param_with_name(param_dict, "bsp_da_x_buy")[0]
         buy_DA_brp = get_vector_param_with_name(param_dict, "brp_da_x_buy")[0]
         buy_DA = buy_DA_bsp[step] + buy_DA_brp[step]
-
-        print('-----------buy DA, buy_da_bsp and brp:', buy_DA, buy_DA_bsp, buy_DA_brp)
 
         # ret_val_dso_validate = self.dso_validation(param_dict, simulation_time, time_step_number, esdl_id, energy_system)
         dict_mol_up_ = get_single_param_with_name(param_dict, "df_mol_up")
@@ -327,6 +326,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
         new_MOL_ = get_single_param_with_name(param_dict, "mol_update")
         loading_near_rt_1 = get_single_param_with_name(param_dict, "loading_near_rt_1")
         loading_near_rt_2 = get_single_param_with_name(param_dict, "loading_near_rt_2")
+
+        if not step <= len(self.step_ls)-1:
+            raise RuntimeError(f"Single-price state not ready for step {step}")
 
         node = list(self.dso.flexibility_upward['node'])+list(self.dso.flexibility_downward['node'])
         mol = json.loads(mol_)
@@ -349,6 +351,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
         
         df_mol_up = pd.DataFrame(dict_mol_up)
         df_mol_down = pd.DataFrame(dict_mol_down)
+
+        print('-----------buy DA, buy_da_bsp and brp:', buy_DA, buy_DA_bsp, buy_DA_brp)
+        print('-----------df_vol:', df_vol)
+        print('-----------dso sol origin: ', self.dso.sol_origin.bus)
+
         dict_res_rt_ori = self.dso.dso_check_loading(new_MOL, df_mol_up, df_mol_down) 
 
         ret_val = {}
