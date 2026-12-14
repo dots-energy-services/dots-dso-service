@@ -43,12 +43,13 @@ class Dsocalculationservice(DsocalculationserviceBase):
         price_data['Date'] = pd.to_datetime(price_data['Date'])
         price_data['day_in_year'] = price_data['Date'].dt.dayofyear
 
-        day_first = 181
+        day_first = 181 # 30/06/2023
         # Get date, time data and price infor
         date_info = price_data[price_data['day_in_year']==day_first].head(1)
         day_start = list(date_info['day'])[0]
         month = list(date_info['month'])[0]
         year = list(date_info['year'])[0]
+        print('-----------date infor day 181', day_start, month, year)
 
         BRP_location = pd.DataFrame({ 'id':[0,1,2,3,4,5, 6,7,8,9],
                             'name':['BRP1','BRP2','BRP3','BRP4','BRP5','BRP6','BRP7','BRP8','BRP9','BRP10'],
@@ -221,9 +222,6 @@ class Dsocalculationservice(DsocalculationserviceBase):
             self.step_ls = list(range(0, step+1))
 
         ret_val = {
-                #     'new_volume':[df_MOL_up['flex'].extend(df_MOL_down['flex'])],
-                #    'new_price':[df_MOL_up['price'].extend(df_MOL_down['price'])],
-                #    'new_node':[df_MOL_up['node'].extend(df_MOL_down['node'])],
                    'new_loading':new_loading,
                    'loading_near_rt_1': loading_near_rt_1[0],
                    'loading_near_rt_2': loading_near_rt_2[0],
@@ -238,67 +236,16 @@ class Dsocalculationservice(DsocalculationserviceBase):
         if len(new_loading)>0:
             self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(new_loading[0]))
         else:
-            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(ori_loading[0]))
+            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(loading_near_rt_1[0]))
+
+        for j,val in enumerate(node):
+            self.influx_connector.set_time_step_data_point(esdl_id, "new_MOL_{}".format(val), simulation_time, new_MOL['volume'][j]) #dict_MOL_step['volume'])
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading", simulation_time,  loading_near_rt_1[0]) 
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_near_rt_1", simulation_time,  loading_near_rt_1[0]) # this is equal "loading"
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_near_rt_2", simulation_time,  loading_near_rt_2[0]) 
+        self.influx_connector.set_time_step_data_point(esdl_id, "congestion_flag", simulation_time,  congestion_flag) 
 
         return ret_val
-    
-    # def power_flow_calculation(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
-    #     # Check loading in original case, single pricing, with and without coordination       
-    #     select_date_start = pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} 00:00")
-    #     select_date_end = pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} 23:45")
-    #     keys_ls = list(self.dso.loaded_dict.keys())
-    #     self.dso.keys_ls_select = [date for date in keys_ls if select_date_start <= date < select_date_end]
-    #     self.dso.timestamp_list_15T = pd.date_range(start=select_date_start, end=select_date_end, freq='15min').tolist()
-
-    #     step = time_step_number.current_time_step_number
-
-    #     tm = self.dso.timestamp_list_15T[step]
-    #     self.dso.step = step
-    #     self.dso.tm = tm
-    #     self.dso.rate_val = 1
-    #     # self.dso.sol_origin = energy_system
-
-    #     mol_ = get_single_param_with_name(param_dict, "mol")
-    #     buy_RT_ori = get_single_param_with_name(param_dict, "rt_single_buy") # buy_near_RT
-    #     buy_DA_bsp = get_vector_param_with_name(param_dict, "bsp_da_x_buy")[0]
-    #     buy_DA_brp = get_vector_param_with_name(param_dict, "brp_da_x_buy")[0]
-    #     buy_DA = buy_DA_bsp[step] + buy_DA_brp[step] # convert from kWh to MW, p = e/delta_t/1000
-        
-    #     dict_mol_up_ = get_single_param_with_name(param_dict, "df_mol_up")
-    #     dict_mol_down_ = get_single_param_with_name(param_dict, "df_mol_down")
-    #     new_MOL_ = get_single_param_with_name(param_dict, "mol_update")
-
-    #     if not step <= len(self.step_ls)-1:
-    #         raise RuntimeError(f"Single-price state not ready for step {step}")
-
-    #     node = list(self.dso.flexibility_upward['node'])+list(self.dso.flexibility_downward['node'])
-    #     mol = json.loads(mol_)
-    #     dict_mol_up = json.loads(dict_mol_up_)
-    #     dict_mol_down = json.loads(dict_mol_down_)
-    #     new_MOL = json.loads(new_MOL_)
-    #     print('------new_MOL in dso power flow calculation:', step, new_MOL, node, type(new_MOL))
-        
-    #     new_MOL['node'] = node
-
-
-    #     # check congestion with original BRP RT volume (if don't update BRP RT volume with dual price)
-    #     self.dso.MOL_step = mol
-    #     self.dso.buy_DA = buy_DA
-    #     df_vol = self.cal_new_vol(mol, buy_RT_ori, buy_RT_ori ,buy_DA_bsp[step])
-    #     self.dso.vol_df = df_vol
-
-    #     print('-----------df_vol:', df_vol)
-    #     print('-----------dso sol origin: ', self.dso.sol_origin.bus)
-
-    #     df_mol_up = pd.DataFrame(dict_mol_up)
-    #     df_mol_down = pd.DataFrame(dict_mol_down)
-    #     dict_res_rt_ori = self.dso.dso_check_loading(new_MOL, df_mol_up, df_mol_down) 
-
-    #     ret_val = {}
-    #     ret_val["loading_no_coor"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
-    #     ret_val["loading"] = dict_res_rt_ori['line_data']['loading'][0]
-    #     print('------ret_val in dso power flow calculation:', step, ret_val)
-    #     return ret_val
 
     def power_flow_calculation(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
         # Check loading when congestion occurs, dual pricing apply for congestion area
@@ -384,7 +331,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
             ret_val["loading_no_coor"] = dict_res_rt_ori['line_data_no_coor']['loading'][0]
             ret_val["loading"] = dict_res_rt_ori['line_data']['loading'][0]
 
-        print('------ret_val in dso power flow calculation:', step, ret_val)
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading", simulation_time,  ret_val["loading"]) 
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_no_coor", simulation_time,  ret_val["loading_no_coor"]) 
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_no_coor_dual", simulation_time,  ret_val["loading_no_coor_dual"]) 
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_dual", simulation_time,  ret_val["loading_dual"]) 
+
         return ret_val
 
 if __name__ == "__main__":

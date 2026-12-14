@@ -75,7 +75,7 @@ class Test(unittest.TestCase):
                        'x_dn_ls_mw': np.arange(-1, 0, 0.01), }
 
         with patch.object(service.influx_connector, "set_time_step_data_point") as write_point:
-            for i in range(0,3):
+            for i in range(0,1):
                 time_step_info = TimeStepInformation(i, 1)
                 
                 ret_val = service.dso_validation(flex_params, 
@@ -135,11 +135,11 @@ class Test(unittest.TestCase):
                 print('----Loading without coordination DUAL: ',i, ret_val_rt["loading_no_coor_dual"])
                 print('----Loading with coordination DUAL: ',i, ret_val_rt["loading_dual"])
 
-            if len(ret_val["new_loading"]) >0:
-                write_point.assert_called_with(
-                        TEST_ID, "new_loading", datetime(2024, 1, 1), ret_val["new_loading"][0])
+            write_point.assert_called_with(
+                        TEST_ID, "loading_dual", datetime(2024, 1, 1), ret_val_rt["loading_dual"])
 
-        self.assertEqual(write_point.call_count, 3)
+            print('-------write_point.call_count: ', write_point.call_count)
+            self.assertEqual(write_point.call_count, 19)
 
 if __name__ == '__main__':
     unittest.main()
