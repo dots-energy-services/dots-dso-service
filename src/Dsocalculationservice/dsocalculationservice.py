@@ -232,11 +232,12 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'congestion_flag': congestion_flag,
                    'dso_step': self.step_ls}
 
-        print('------ret_val in dso validation:', step, ret_val)
+        print('------ret_val in dso validation, loading ori, new:', step, line_data['loading'][0], new_loading)
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_ori", simulation_time, line_data['loading'][0])
         if len(new_loading)>0:
             self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(new_loading[0]))
         else:
-            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(loading_near_rt_1[0]))
+            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(line_data['loading'][0]))
 
         for j,val in enumerate(node):
             self.influx_connector.set_time_step_data_point(esdl_id, "new_MOL_{}".format(val), simulation_time, new_MOL['volume'][j]) #dict_MOL_step['volume'])
@@ -307,8 +308,6 @@ class Dsocalculationservice(DsocalculationserviceBase):
         df_mol_down = pd.DataFrame(dict_mol_down)
 
         print('-----------buy DA, buy_da_bsp and brp:', buy_DA, buy_DA_bsp, buy_DA_brp)
-        print('-----------df_vol:', df_vol)
-        print('-----------dso sol origin: ', self.dso.sol_origin.bus)
 
         dict_res_rt_ori = self.dso.dso_check_loading(new_MOL, df_mol_up, df_mol_down) 
 
