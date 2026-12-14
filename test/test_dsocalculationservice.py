@@ -36,7 +36,7 @@ class Test(unittest.TestCase):
     def setUp(self):
         CalculationServiceHelperFunctions.get_simulator_configuration_from_environment = simulator_environment_e_connection
         esh = EnergySystemHandler()
-        esdl_path = "mpc_combine_case14_case34sa_connect_bus_4_to_101.esdl" 
+        esdl_path = "mpc_combine_case14_case34sa_connect_bus_4_to_101_new.esdl" 
         # backup/case_file_2023_05_01_12_00
         # mpc_combine_case14_case34sa_connect_bus_4_to_101
         esh.load_file(esdl_path)
@@ -57,8 +57,6 @@ class Test(unittest.TestCase):
         print('--- Test DSO validation ---')
         service = Dsocalculationservice()
         service.influx_connector = Mock(spec=service.influx_connector)
-        line_index = 2
-        line_index_2 = 3
         service.init_calculation_service(self.energy_system)
         service.profiles = self.profiles
         service.start_time = self.start_time
@@ -84,9 +82,6 @@ class Test(unittest.TestCase):
                                             TEST_ID, 
                                             self.energy_system)
                 
-                # new_volume = ret_val["new_volume"]
-                # new_price = ret_val["new_price"]
-                # new_node = ret_val["new_node"]
                 new_loading = ret_val["new_loading"]
                 df_mol_up = ret_val["df_mol_up"]
                 df_mol_down = ret_val["df_mol_down"]

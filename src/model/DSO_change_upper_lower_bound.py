@@ -27,20 +27,12 @@ class DSO:
         Initialize model state and configuration.
         Get gen, load profile from pickle file
         """
-        
-        # with open('src/model/input/gen_load_dict.pkl', 'rb') as file:
-        #     self.loaded_dict = pickle.load(file)
-        # with open('src/model/input/gen_dict.pkl', 'rb') as file:
-        #     self.gen_dict = pickle.load(file)
-        # with open('src/model/input/load_dict.pkl', 'rb') as file:
-        #     self.load_dict = pickle.load(file)
 
         self.load_dict = {}
         self.gen_dict = {}
         self.dict_gen_load_tm = {}
         self.loaded_dict = {}
 
-        # self.path_case = 'src/model/input/case_file_2023_05_01_12_00.m'
         self.pf = 0.98
         self.rate_val = 1 
         self.T_range = []
@@ -48,7 +40,6 @@ class DSO:
         self.x_up_ls_MW = [] 
         self.x_dn_ls_MW = [] 
         self.mp = start_instance()
-        # self.sol_origin = None #self.mp.loadcase(self.path_case, verbose=False)
         self.keys_ls_select = [] 
         self.timestamp_list_15T = []
 
@@ -61,8 +52,6 @@ class DSO:
         self.buy_DA = 0
         self.vol_df = pd.DataFrame()
         self.flag_step = False
-        self.line_index = 160
-        self.line_index_2 = 164
 
     def dcopf_flex_update_without_loss_rate(self,step,cf,flex_up, flex_down,pf,rate_val):
         """
@@ -492,7 +481,6 @@ class DSO:
             rate_a = cf.branch['RATE_A'][i+1]
             p_f = cf.branch['PF'][i+1]
             q_f = cf.branch['QF'][i+1]
-            # line_index = sol['branch'][line_index][COLUMNS['branch'].index('RATE_A')]
 
             I = p_f/pf/f_bus_v
 
@@ -502,13 +490,11 @@ class DSO:
             if loading>rate_val:
                 count += 1
 
-            # if f_bus ==3 and t_bus == 18: # line_index = 160, i=line index
-            if i == self.line_index:
+            if f_bus ==3 and t_bus == 18:
                 name_ls.append(i)
                 loading_ls.append(loading)
                 base_MVA_ls.append(base_MVA)
-
-            if i == self.line_index_2: # 164 (f_bus == 2 and t_bus == 86) or (f_bus == 86 and t_bus == 2): # line_index = 160
+            if (f_bus == 2 and t_bus == 86) or (f_bus == 86 and t_bus == 2): 
                 name_ls_2.append(i)
                 loading_ls_2.append(loading)
                 base_MVA_ls_2.append(base_MVA) 
@@ -534,18 +520,8 @@ class DSO:
         index_bus_ls_up = []
         index_bus_ls_dn = []
         for node in list(df_MOL_up['node']):
-            # index_bus = df1[df1['GEN_BUS']==float(node)].index[0]
             flex_val_up = df_MOL_up.loc[df_MOL_up['node']==node,'flex'].values[0]
-            # p = mpc['gen'][index_bus][COLUMNS['gen'].index('PG')]
-            # p_new = p + flex_val_up
-            # q = self.calculate_q(p_new,pf)
-            # mpc['gen'][index_bus][COLUMNS['gen'].index('PG')] = p_new
-            # mpc['gen'][index_bus][COLUMNS['gen'].index('QG')] = q
-            # index_bus_ls_up.append(index_bus)
-
-            # This code change from the original code
             index_bus = df2[df2['BUS_I']==float(node)].index[0]
-            # flex_val_down = df_MOL_down.loc[df_MOL_down['node']==node,'flex'].values[0]
             p = mpc['bus'][index_bus][COLUMNS['bus'].index('PD')]
             p_new = p - flex_val_up
             q = self.calculate_q(p_new,pf)
@@ -588,7 +564,6 @@ class DSO:
 
     def create_gen_bus_branch_34(self,cf):
         df_gen_14 = cf.gen.copy()
-        # df_gen_14.rename(columns={'GEN_BUS':'bus','PMAX':'pmax','PMIN':'pmin'},inplace=True)
         df_gen_14 = df_gen_14.rename(columns={'GEN_BUS':'bus','PMAX':'pmax','PMIN':'pmin'})
         df_gen_14['id'] = df_gen_14.index
         demand = sum(list(cf.bus['PD']))
@@ -604,8 +579,6 @@ class DSO:
         df_branch['PT'] = df_branch_ori['PF']
         df_branch['QF'] = df_branch_ori['QT']
         df_branch['QT'] = df_branch_ori['QF']
-        # df_branch.drop(columns=['F_BUS'], inplace=True)
-        # df_branch.rename(columns={'from_bus':'F_BUS'}, inplace=True)
         df_branch = df_branch.drop(columns=['F_BUS'])
         df_branch = df_branch.rename(columns={'from_bus': 'F_BUS'})
         df_branch = df_branch[['T_BUS', 'F_BUS', 'BR_R', 'BR_X', 'BR_B', 'RATE_A', 'RATE_B', 'RATE_C', 'TAP',
@@ -620,30 +593,17 @@ class DSO:
 
     def up_date_load(self,mpc_ori,cf,flexibility):
         mpc = copy.deepcopy(mpc_ori)
-        # vì trong buy_vol đã tính đến lượng aFRR rồi, 
-        # nên update load với new flex = lượng loading hiện tại trừ lượng giảm so với MOL origin
         df1 = pd.DataFrame(mpc['gen'], columns=cf.gen.columns)
         df2 = pd.DataFrame(mpc['bus'], columns=cf.bus.columns)
 
         df_gen = cf.gen
         df_load = cf.bus
         for j in list(flexibility['node']):
-            # print(j, flexibility[flexibility['node']==j])
             flex_val = flexibility[flexibility['node']==j]['volume'].values[0] # MW
             type_flex = flexibility[flexibility['node']==j]['type'].values[0]
             origin_flexval = self.origin_flexval[self.origin_flexval['node']==j]['volume'].values[0]
             
             if type_flex == 'upward':
-                # old_p_gen = df_gen.loc[df_gen['GEN_BUS']==j,'PG'].values[0]
-                # p = old_p_gen - (origin_flexval- flex_val)#+  flex_val
-                # q = self.calculate_q(p,self.pf)
-                # # index_bus = df_gen[df_gen['GEN_BUS']==float(j)].index[0]-1
-                # index_bus = df1[df1['GEN_BUS']==float(j)].index[0]
-                # # print('-----in update load, upward, node, index_bus:', j, index_bus)
-                # mpc['gen'][index_bus][COLUMNS['gen'].index('PG')] = p
-                # mpc['gen'][index_bus][COLUMNS['gen'].index('QG')] = q
-
-                # Different from original code
                 old_p_load = df_load.loc[df_load['BUS_I']==j,'PD'].values[0]
                 p = old_p_load + (origin_flexval - flex_val)
                 q = self.calculate_q(p,self.pf)
@@ -660,9 +620,8 @@ class DSO:
 
         sol = self.mp.runpf(mpc, verbose=False)
         cf = CaseFrames(sol)
-        line_index = self.line_index
-        f_b = sol['branch'][line_index][COLUMNS['branch'].index('F_BUS')]
-        t_b = sol['branch'][line_index][COLUMNS['branch'].index('T_BUS')]
+        branch = sol['branch']
+        line_index = np.where((branch[:, 0] == 3) & (branch[:, 1] == 18))[0][0]
         new_kW = sol['branch'][line_index][COLUMNS['branch'].index('PF')]
         rated = sol['branch'][line_index][COLUMNS['branch'].index('RATE_A')]
         
@@ -678,10 +637,12 @@ class DSO:
         '''
         
         self.origin_flexval = df_MOL_by_node.copy()
-        line_index = self.line_index
         for i in range(2,6):
             mpc_new = copy.deepcopy(mpc_ori)
             cf_new = copy.deepcopy(cf_ori) 
+            branch = mpc_new['branch']
+            line_index = np.where((branch[:, 0] == 3) & (branch[:, 1] == 18))[0][0]
+            
             # update load/gen with MOL from TSO
             cf,sol,loading_line,mpc_update = self.up_date_load(mpc_new,cf_new,df_MOL_by_node)
             
@@ -857,7 +818,6 @@ class DSO:
         '''
         for i,bus_i in enumerate(list(sol_origin.bus[:,0])):
             load_names = [key for key, val in load_dict.items() if val == bus_i]
-            # print('----load_names: ', load_names)
             p_d = 0
             q_d = 0
             for name in load_names:
@@ -868,7 +828,6 @@ class DSO:
 
         for i,bus_i in enumerate(sol_origin.gen[:-1,0]): # neglate gen at bus 1
             gen_names = [key for key, val in gen_dict.items() if val == bus_i]
-            # print('----gen_names: ', i,bus_i, gen_names)
             pg = qg = 0
             for name in gen_names:
                 pg += dict_gen_load_tm[name][0]
@@ -1001,7 +960,7 @@ class DSO:
         month = self.month
         day = self.day
 
-        mpc = self.sol_origin #self.mp.loadcase(self.path_case, verbose=False)
+        mpc = self.sol_origin 
         opt = self.mp.mpoption('verbose',0, 'out.all',0)
         sol_ori = self.mp.runpf(mpc,opt) 
         cf_ori = CaseFrames(sol_ori)
@@ -1036,8 +995,11 @@ class DSO:
         self.origin_flexval = pd.DataFrame(self.MOL_step)
         df_MOL_new = pd.DataFrame(new_MOL)
         cf,sol,loading_line,mpc_new = self.up_date_load(mpc_update,cf_new,df_MOL_new)
-        
-        line_index = self.line_index
+
+        branch = sol['branch']
+        line_index = np.where((branch[:, 0] == 3) & (branch[:, 1] == 18))[0][0]
+        print('---> Line index in check loading: ', line_index)
+
         if not df_MOL_up.empty:
             sol,loading_56 = self.update_load_new_step_up_and_down(df_MOL_up,df_MOL_down,self.m,mpc_new,cf,self.pf,1,line_index) 
         else: sol 

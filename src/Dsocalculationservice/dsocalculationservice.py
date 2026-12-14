@@ -71,8 +71,8 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.month = month
         self.dso.day = day_start
         self.dso.rate_val = 1
-        self.dso.line_index = 2
-        self.dso.line_index_2 = 3
+        # self.dso.line_index = 2
+        # self.dso.line_index_2 = 3
         
         self.dso.sol_origin = sol_origin #energy_system
         self.dso.brp_location = BRP_location
