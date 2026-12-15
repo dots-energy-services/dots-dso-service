@@ -38,18 +38,11 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.x_up_ls_mw = np.arange(0, 1, 0.01)
         self.x_dn_ls_mw = np.arange(-1, 0, 0.01)
 
-        price_data = pd.read_csv(data_path, low_memory=False)
-        price_data = price_data[:-96]#.drop(columns=['Unnamed: 0'])
-        price_data['Date'] = pd.to_datetime(price_data['Date'])
-        price_data['day_in_year'] = price_data['Date'].dt.dayofyear
+        self.price_data = pd.read_csv(data_path, low_memory=False)
+        self.price_data = self.price_data[:-96]#.drop(columns=['Unnamed: 0'])
+        self.price_data['Date'] = pd.to_datetime(self.price_data['Date'])
+        self.price_data['day_in_year'] = self.price_data['Date'].dt.dayofyear
 
-        day_first = 181 # 30/06/2023
-        # Get date, time data and price infor
-        date_info = price_data[price_data['day_in_year']==day_first].head(1)
-        day_start = list(date_info['day'])[0]
-        month = list(date_info['month'])[0]
-        year = list(date_info['year'])[0]
-        print('-----------date infor day 181', day_start, month, year)
 
         BRP_location = pd.DataFrame({ 'id':[0,1,2,3,4,5, 6,7,8,9],
                             'name':['BRP1','BRP2','BRP3','BRP4','BRP5','BRP6','BRP7','BRP8','BRP9','BRP10'],
@@ -67,9 +60,6 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.step_ls = {}
         self.dso = DSO()
         self.dso.flag_step = True
-        self.dso.year = year
-        self.dso.month = month
-        self.dso.day = day_start
         self.dso.rate_val = 1
         # self.dso.line_index = 2
         # self.dso.line_index_2 = 3
@@ -129,7 +119,19 @@ class Dsocalculationservice(DsocalculationserviceBase):
         return vol_df    
 
     def dso_validation(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
-        print('-----time_step_number: ', time_step_number.current_time_step_number, simulation_time, self.start_time)
+
+        day_first = simulation_time.timetuple().tm_yday
+        # Get date, time data and price infor
+        date_info = self.price_data[self.price_data['day_in_year']==day_first].head(1)
+        day_start = list(date_info['day'])[0]
+        month = list(date_info['month'])[0]
+        year = list(date_info['year'])[0]
+        print('---> Date infor',day_first, day_start, month, year)
+        self.dso.year = year
+        self.dso.month = month
+        self.dso.day = day_start
+
+        print('---> Time_step_number: ', time_step_number.current_time_step_number, simulation_time, self.start_time)
         list_time = pd.date_range(start=self.start_time, periods=24*366, freq='1h').tolist()
         
         ret_val = {}
