@@ -213,10 +213,13 @@ class Dsocalculationservice(DsocalculationserviceBase):
         else:
             df_MOL_down = dict_res_dso_validate['df_mol_down'].to_dict(orient='list')
 
-        if loading_near_rt_1[0]>=1 and loading_near_rt_2[0]>=1:
+        if len(new_loading) >0: 
+            #loading_near_rt_1[0]>=1 or loading_near_rt_2[0]>=1:
             congestion_flag = True
+            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(new_loading[0]))
         else:
             congestion_flag = False
+            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(line_data['loading'][0]))
 
         if step == 0:
             self.step_ls = [0]
@@ -234,16 +237,12 @@ class Dsocalculationservice(DsocalculationserviceBase):
                    'congestion_flag': congestion_flag,
                    'dso_step': self.step_ls}
 
-        print('------ret_val in dso validation, loading ori, new:', step, line_data['loading'][0], new_loading)
-        self.influx_connector.set_time_step_data_point(esdl_id, "loading_ori", simulation_time, line_data['loading'][0])
-        if len(new_loading)>0:
-            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(new_loading[0]))
-        else:
-            self.influx_connector.set_time_step_data_point(esdl_id, "new_loading", simulation_time, float(line_data['loading'][0]))
+        print('------ret_val in dso validation, loading ori, new:', step, ori_loading, line_data['loading'][0], new_loading)
+        self.influx_connector.set_time_step_data_point(esdl_id, "loading_ori", simulation_time, ori_loading[0])
 
         for j,val in enumerate(node):
             self.influx_connector.set_time_step_data_point(esdl_id, "new_MOL_{}".format(val), simulation_time, new_MOL['volume'][j]) #dict_MOL_step['volume'])
-        self.influx_connector.set_time_step_data_point(esdl_id, "loading", simulation_time,  loading_near_rt_1[0]) 
+        # self.influx_connector.set_time_step_data_point(esdl_id, "loading", simulation_time,  loading_near_rt_1[0]) 
         self.influx_connector.set_time_step_data_point(esdl_id, "loading_near_rt_1", simulation_time,  loading_near_rt_1[0]) # this is equal "loading"
         self.influx_connector.set_time_step_data_point(esdl_id, "loading_near_rt_2", simulation_time,  loading_near_rt_2[0]) 
         self.influx_connector.set_time_step_data_point(esdl_id, "congestion_flag", simulation_time,  congestion_flag) 
@@ -268,7 +267,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
 
         mol_ = get_single_param_with_name(param_dict, "mol")
         buy_RT_dual = get_single_param_with_name(param_dict, "rt_dual_buy") # buy_near_RT
-        buy_RT_single = get_single_param_with_name(param_dict, "rt_single_buy")
+        buy_RT_single = get_single_param_with_name(param_dict, "rt_single_buy") # Check if this is single ori: yes
         buy_DA_bsp = get_vector_param_with_name(param_dict, "bsp_da_x_buy")[0]
         buy_DA_brp = get_vector_param_with_name(param_dict, "brp_da_x_buy")[0]
         buy_DA = buy_DA_bsp[step] + buy_DA_brp[step]
@@ -296,13 +295,13 @@ class Dsocalculationservice(DsocalculationserviceBase):
         if loading_near_rt_1 >= 1 and loading_near_rt_2 < 1:
             df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_single ,buy_DA_bsp[step])
         elif loading_near_rt_1 < 1 and loading_near_rt_2 >= 1:
-            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_dual ,buy_DA)
+            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_dual ,buy_DA_bsp[step])
         elif loading_near_rt_1 >=1 and loading_near_rt_2 >=1:
-            df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_dual ,buy_DA)
+            df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_dual ,buy_DA_bsp[step])
         else:
-            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA)
+            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA_bsp[step])
 
-        df_vol_single = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA)
+        df_vol_single = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA_bsp[step])
         
         self.dso.vol_df = df_vol_single
         
