@@ -36,7 +36,7 @@ class Test(unittest.TestCase):
     def setUp(self):
         CalculationServiceHelperFunctions.get_simulator_configuration_from_environment = simulator_environment_e_connection
         esh = EnergySystemHandler()
-        esdl_path = "mpc_combine_case14_case34sa_connect_bus_4_to_101_new.esdl" 
+        esdl_path = "mpc_combine_case14_case34sa_connect_bus_4_to_101_new_2.esdl" 
         # backup/case_file_2023_05_01_12_00
         # mpc_combine_case14_case34sa_connect_bus_4_to_101
         esh.load_file(esdl_path)
@@ -62,7 +62,7 @@ class Test(unittest.TestCase):
         service.start_time = self.start_time
 
         flex_params = {
-                       'mol': json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
+                       'mol': json.dumps({'node':[103,111,145,146,147,18,15,179,41,142],
                                'price': [25,30,20,40,35,5,10,15,-5,-10],
                                'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
                                'type': ['upward', 'upward', 'upward', 'upward', 'upward', 'downward', 'downward', 'downward', 'downward', 'downward']}),

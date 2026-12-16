@@ -46,8 +46,18 @@ class Dsocalculationservice(DsocalculationserviceBase):
 
         BRP_location = pd.DataFrame({ 'id':[0,1,2,3,4,5, 6,7,8,9],
                             'name':['BRP1','BRP2','BRP3','BRP4','BRP5','BRP6','BRP7','BRP8','BRP9','BRP10'],
-                            'node':[18,15,179,41,183,12,42,145,146,147],
+                            'node':[15,41,103,111,142,18,179,145,146,147], #18,15,179,41,183,12,42,145,146,147],
                             'location':['Zone2','Zone2','Zone2','Zone2','Zone2','Zone1','Zone1','Zone1','Zone1','Zone1']}) 
+
+        self.BRP_location_1 = pd.DataFrame({ 'id':[0,1,2,3,4],
+                            'name':['BRP1','BRP2','BRP3','BRP4','BRP5'], 
+                            'node':[18,179,145,146,147], #145,146,147,176,182
+                            'location':['Zone1','Zone1','Zone1','Zone1','Zone1']})
+
+        self.BRP_location_2 = pd.DataFrame({ 'id':[0,1,2,3,4],
+                            'name':['BRP1','BRP2','BRP3','BRP4','BRP5'], 
+                            'node':[15,41,103,111,142], #113,42,103,111,142
+                            'location':['Zone2','Zone2','Zone2','Zone2','Zone2']})
 
         mp = start_instance()
         base_mva = 100
@@ -68,13 +78,13 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.brp_location = BRP_location
         self.dso.flexibility_upward = pd.DataFrame({'id':[0,1,2,3,4],
                                                 'name':['PV_house_G1','PV_house_G2','PV_house_G3','PV_house_G4','PV_house_G5'],
-                                                'node':[12,42,145,146,147], #12,42,145,146,147
+                                                'node':[103,111,145,146,147], #12,42,145,146,147],
                                                 'type':['upward','upward','upward','upward','upward'],
                                                 'gen_cost':[25,30,20,40,35]})
                 
         self.dso.flexibility_downward = pd.DataFrame({'id':[0,1,2,3,4],
                                                     'name':['Bat_house_G1','Bat_house_G2','Bat_house_G3','Bat_house_G4','Bat_house_G5'],
-                                                    'node':[18,15,179,41,183], # 113,111,142,176,182
+                                                    'node':[18,15,179,41,142], #18,15,179,41,183], # 113,111,142,176,182
                                                 'type':['downward','downward','downward','downward','downward'],
                                                 'gen_cost':[5,10,15,-5,-10]})
 
@@ -203,13 +213,13 @@ class Dsocalculationservice(DsocalculationserviceBase):
         if df_MOL_up.empty:
             df_MOL_up = {'flex':[0]*5, 
                         'price':[25, 30, 20, 40, 35,], 
-                        'node':[12, 42, 145, 146, 147]}
+                        'node':[103,111,145,146,147]}
         else:
             df_MOL_up = dict_res_dso_validate['df_mol_up'].to_dict(orient='list')
         if df_MOL_down.empty:
             df_MOL_down = {'flex':[0]*5, 
                             'price':[5, 10, 15, -5, -10], 
-                            'node':[18, 15, 179, 41, 183]}
+                            'node':[18,15,179,41,142]}
         else:
             df_MOL_down = dict_res_dso_validate['df_mol_down'].to_dict(orient='list')
 
@@ -292,25 +302,28 @@ class Dsocalculationservice(DsocalculationserviceBase):
         # check congestion with original BRP RT volume (if don't update BRP RT volume with dual price)
         self.dso.MOL_step = mol
         self.dso.buy_DA = buy_DA
-        if loading_near_rt_1 >= 1 and loading_near_rt_2 < 1:
-            df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_single ,buy_DA_bsp[step])
-        elif loading_near_rt_1 < 1 and loading_near_rt_2 >= 1:
-            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_dual ,buy_DA_bsp[step])
-        elif loading_near_rt_1 >=1 and loading_near_rt_2 >=1:
-            df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_dual ,buy_DA_bsp[step])
-        else:
-            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA_bsp[step])
-
         df_vol_single = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA_bsp[step])
-        
         self.dso.vol_df = df_vol_single
         
         df_mol_up = pd.DataFrame(dict_mol_up)
         df_mol_down = pd.DataFrame(dict_mol_down)
-
         print('-----------buy DA, buy_da_bsp and brp:', buy_DA, buy_DA_bsp, buy_DA_brp)
-
         dict_res_rt_ori = self.dso.dso_check_loading(new_MOL, df_mol_up, df_mol_down) 
+
+        if loading_near_rt_1 >= 1 and loading_near_rt_2 < 1:
+            number_agg_change = len(self.BRP_location_1['node'])
+            print('Only ZONE 1', loading_near_rt_1, loading_near_rt_2)
+            df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_single ,buy_DA_bsp[step])
+        elif loading_near_rt_1 < 1 and loading_near_rt_2 >= 1:
+            number_agg_change = len(self.BRP_location_2['node'])
+            print('Only ZONE 2', loading_near_rt_1, loading_near_rt_2)
+            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_dual ,buy_DA_bsp[step])
+        elif loading_near_rt_1 >=1 and loading_near_rt_2 >=1:
+            number_agg_change = len(self.BRP_location)
+            df_vol = self.cal_new_vol(mol, buy_RT_dual, buy_RT_dual ,buy_DA_bsp[step])
+        else:
+            number_agg_change = 0
+            df_vol = self.cal_new_vol(mol, buy_RT_single, buy_RT_single ,buy_DA_bsp[step])
 
         self.dso.vol_df = df_vol
         dict_res_rt_dual = self.dso.dso_check_loading(new_MOL, df_mol_up, df_mol_down) 
