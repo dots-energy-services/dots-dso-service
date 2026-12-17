@@ -290,8 +290,9 @@ class Dsocalculationservice(DsocalculationserviceBase):
         loading_near_rt_1 = get_single_param_with_name(param_dict, "loading_near_rt_1")
         loading_near_rt_2 = get_single_param_with_name(param_dict, "loading_near_rt_2")
 
-        if not step <= len(self.step_ls)-1:
-            raise RuntimeError(f"Single-price state not ready for step {step}")
+        print('---------step, self.step_ls: ',step, self.step_ls)
+        # if not step <= len(self.step_ls)-1:
+        #     raise RuntimeError(f"Single-price state not ready for step {step}")
 
         node = list(self.dso.flexibility_upward['node'])+list(self.dso.flexibility_downward['node'])
         mol = json.loads(mol_)
