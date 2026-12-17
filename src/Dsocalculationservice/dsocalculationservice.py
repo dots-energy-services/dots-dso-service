@@ -28,6 +28,7 @@ data_path = Path(__file__).resolve().parent.parent / "model" / "input" / "data_c
 class Dsocalculationservice(DsocalculationserviceBase):
 
     def init_calculation_service(self, energy_system: esdl.EnergySystem):
+        super().init_calculation_service(energy_system)
         LOGGER.info("init calculation service")
         self.mol = json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
                                 'price': [25,30,20,40,35,5,10,15,-5,-10],
