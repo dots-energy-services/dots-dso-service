@@ -2,18 +2,6 @@
     "name": "DSOCalculationService",
     "esdl_type" : "Instance",
     "description" : "DSO Calculation Power flow and Optimal power flow",
-    "relevant_links" : [
-        {
-            "name" : "test link",
-            "url" : "https://example.com/test",
-            "description" : "this is a test link"
-        },
-        {
-            "name" : "another test link",
-            "url" : "https://example.com/anothertest",
-            "description" : "this is another link"
-        }
-    ],
     "calculations" : [
         {
             "name": "dso validation",

@@ -142,7 +142,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.month = month
         self.dso.day = day_start
 
-        print('---> Time_step_number: ', time_step_number.current_time_step_number, simulation_time, self.start_time)
+        print('---> Time_step_number: ', time_step_number, simulation_time, self.start_time)
         list_time = pd.date_range(start=self.start_time, periods=24*366, freq='1h').tolist()
         
         ret_val = {}
@@ -168,7 +168,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         type = list(pd.concat([self.dso.flexibility_upward['type'], self.dso.flexibility_downward['type']]))
         # mol = {'volume': mol_volume, 'price': mol_price, 'node': mol_node,'type': type}
         mol['type'] = type
-        step = time_step_number.current_time_step_number
+        step = time_step_number.current_time_step_number -1
         tm = self.dso.timestamp_list_15T[step]
         hour_now = tm.hour
         tm_new =  pd.Timestamp(f"{self.dso.year}-{self.dso.month}-{self.dso.day} {hour_now}:00")
@@ -268,7 +268,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.keys_ls_select = [date for date in keys_ls if select_date_start <= date < select_date_end]
         self.dso.timestamp_list_15T = pd.date_range(start=select_date_start, end=select_date_end, freq='15min').tolist()
 
-        step = time_step_number.current_time_step_number
+        step = time_step_number.current_time_step_number -1
 
         tm = self.dso.timestamp_list_15T[step]
         self.dso.step = step
