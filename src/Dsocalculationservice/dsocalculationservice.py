@@ -30,14 +30,14 @@ class Dsocalculationservice(DsocalculationserviceBase):
     def init_calculation_service(self, energy_system: esdl.EnergySystem):
         super().init_calculation_service(energy_system)
         LOGGER.info("init calculation service")
-        self.mol = json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
-                                'price': [25,30,20,40,35,5,10,15,-5,-10],
-                                'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]})
-        self.buy_nrt_brp = 150
-        self.bsp_da_x_buy = [50,0, 0, 10, 20,40,0, 10]
-        self.brp_da_x_buy = [200 ,10, 0, 30, 60,20, 30]
-        self.x_up_ls_mw = np.arange(0, 1, 0.01)
-        self.x_dn_ls_mw = np.arange(-1, 0, 0.01)
+        # self.mol = json.dumps({'node':[12,42,145,146,147,18,15,179,41,183],
+        #                         'price': [25,30,20,40,35,5,10,15,-5,-10],
+        #                         'volume': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]})
+        # self.buy_nrt_brp = 150
+        # self.bsp_da_x_buy = [50,0, 0, 10, 20,40,0, 10]
+        # self.brp_da_x_buy = [200 ,10, 0, 30, 60,20, 30]
+        # self.x_up_ls_mw = np.arange(0, 1, 0.01)
+        # self.x_dn_ls_mw = np.arange(-1, 0, 0.01)
 
         self.price_data = pd.read_csv(data_path, low_memory=False)
         self.price_data = self.price_data[:-96]#.drop(columns=['Unnamed: 0'])
@@ -72,6 +72,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso = DSO()
         self.dso.flag_step = True
         self.dso.rate_val = 1
+        self.e2p = 4
         # self.dso.line_index = 2
         # self.dso.line_index_2 = 3
         
@@ -107,14 +108,14 @@ class Dsocalculationservice(DsocalculationserviceBase):
         brp_rt_vol_2: buy_vol from BRP in zone 1 (kWh) 
         bsp_da_vol: selected aFRR from TSO merit order (MW)
         '''
-        e2p  = 4
+
         df_mol_step = pd.DataFrame(MOL_step)
-        df_mol_step['da_vol'] = [e2p*bsp_da_vol/1000]*len(df_mol_step)
+        df_mol_step['da_vol'] = [self.e2p*bsp_da_vol/1000]*len(df_mol_step)
         bsp_vol_df = df_mol_step[['node','da_vol','volume']] # volume is aFRR value selected by TSO
         bsp_vol_df.loc[:,'volume'] = bsp_vol_df['volume'] + bsp_vol_df['da_vol']
         brp_vol_df = self.dso.brp_location.copy()
         
-        brp_vol_df['volume'] = e2p*(np.select(
+        brp_vol_df['volume'] = self.e2p*(np.select(
                         [brp_vol_df['location'] == 'Zone1',
                         brp_vol_df['location'] == 'Zone2'],
                         [brp_rt_vol_1, brp_rt_vol_2], default=0))/1000
@@ -132,6 +133,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
     def dso_validation(self, param_dict : dict, simulation_time : datetime, time_step_number : TimeStepInformation, esdl_id : EsdlId, energy_system : EnergySystem):
 
         day_first = simulation_time.timetuple().tm_yday
+        print('--------selected day in validation: ', day_first)
         # Get date, time data and price infor
         date_info = self.price_data[self.price_data['day_in_year']==day_first].head(1)
         day_start = list(date_info['day'])[0]
@@ -178,7 +180,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         self.dso.load_dict = load_dict
         self.dso.gen_dict = gen_dict
 
-        buy_DA = buy_DA_bsp[step] + buy_DA_brp[step]
+        buy_DA = self.e2p*(buy_DA_bsp[step] + buy_DA_brp[step])/1000
         
         # [e2p*bsp_da_vol/1000]*len(df_mol_step)
         df_mol_step = pd.DataFrame(mol)
@@ -281,7 +283,7 @@ class Dsocalculationservice(DsocalculationserviceBase):
         buy_RT_single = get_single_param_with_name(param_dict, "rt_single_buy") # Check if this is single ori: yes
         buy_DA_bsp = get_vector_param_with_name(param_dict, "bsp_da_x_buy")[0]
         buy_DA_brp = get_vector_param_with_name(param_dict, "brp_da_x_buy")[0]
-        buy_DA = buy_DA_bsp[step] + buy_DA_brp[step]
+        buy_DA = self.e2p*(buy_DA_bsp[step] + buy_DA_brp[step])/1000
 
         # ret_val_dso_validate = self.dso_validation(param_dict, simulation_time, time_step_number, esdl_id, energy_system)
         dict_mol_up_ = get_single_param_with_name(param_dict, "df_mol_up")

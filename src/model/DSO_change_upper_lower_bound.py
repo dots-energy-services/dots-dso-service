@@ -894,7 +894,7 @@ class DSO:
         month = self.month
         day = self.day
 
-        mpc = self.sol_origin 
+        mpc = copy.deepcopy(self.sol_origin)
         opt = self.mp.mpoption('verbose',0, 'out.all',0)
         sol_ori = self.mp.runpf(mpc,opt) 
         cf_ori = CaseFrames(sol_ori)
@@ -960,7 +960,7 @@ class DSO:
         month = self.month
         day = self.day
 
-        mpc = self.sol_origin 
+        mpc = copy.deepcopy(self.sol_origin)
         opt = self.mp.mpoption('verbose',0, 'out.all',0)
         sol_ori = self.mp.runpf(mpc,opt) 
         cf_ori = CaseFrames(sol_ori)
